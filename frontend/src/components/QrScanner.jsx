@@ -72,6 +72,23 @@ const QrScanner = ({ onScan, onError, onScanSuccess, onScanError }) => {
       addDebugLog('Bước 4: Yêu cầu quyền truy cập camera...')
       addDebugLog(`Config: ${JSON.stringify(cameraConfig)}`)
       
+      // Thử request quyền getUserMedia trực tiếp trước
+      addDebugLog('Bước 4a: Test getUserMedia trực tiếp...')
+      try {
+        const testStream = await navigator.mediaDevices.getUserMedia({ 
+          video: cameraConfig,
+          audio: false 
+        })
+        addDebugLog('✅ getUserMedia thành công! Có quyền camera.')
+        // Dừng test stream
+        testStream.getTracks().forEach(track => track.stop())
+        addDebugLog('Đã dừng test stream')
+      } catch (testError) {
+        addDebugLog(`❌ getUserMedia thất bại: ${testError.name} - ${testError.message}`)
+        throw testError
+      }
+      
+      addDebugLog('Bước 5: Khởi động Html5Qrcode scanner...')
       await html5QrcodeRef.current.start(
         cameraConfig,
         {
@@ -117,37 +134,59 @@ const QrScanner = ({ onScan, onError, onScanSuccess, onScanError }) => {
       message.success('Camera đã sẵn sàng. Hãy quét mã QR!')
       
     } catch (error) {
-      addDebugLog(`❌ LỖI: ${error.name} - ${error.message}`)
-      addDebugLog(`Stack: ${error.stack}`)
-      console.error('Camera error:', error)
+      addDebugLog(`❌ LỖI XẢY RA`)
+      addDebugLog(`Type: ${typeof error}`)
+      addDebugLog(`Error object: ${JSON.stringify(error, Object.getOwnPropertyNames(error))}`)
+      addDebugLog(`Name: ${error?.name || 'undefined'}`)
+      addDebugLog(`Message: ${error?.message || 'undefined'}`)
+      addDebugLog(`Stack: ${error?.stack || 'undefined'}`)
+      addDebugLog(`Constructor: ${error?.constructor?.name || 'undefined'}`)
+      
+      console.error('Full camera error:', error)
+      console.error('Error keys:', Object.keys(error || {}))
+      console.error('Error props:', Object.getOwnPropertyNames(error || {}))
       
       let errorMsg = 'Không thể mở camera'
-      let errorDetail = error.message || ''
+      let errorDetail = ''
+      let errorTechnical = 'undefined: undefined'
       
-      if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
-        errorMsg = 'Vui lòng cấp quyền truy cập camera'
-        errorDetail = 'Vào cài đặt trình duyệt để cho phép quyền camera cho website này'
-      } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
-        errorMsg = 'Không tìm thấy camera trên thiết bị'
-        errorDetail = 'Thiết bị của bạn không có camera hoặc camera không được kích hoạt'
-      } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
-        errorMsg = 'Camera đang được sử dụng bởi ứng dụng khác'
-        errorDetail = 'Vui lòng đóng các ứng dụng khác đang dùng camera'
-      } else if (error.name === 'NotSupportedError' || error.name === 'TypeError') {
-        errorMsg = 'Trình duyệt không hỗ trợ hoặc cần HTTPS'
-        errorDetail = 'Camera chỉ hoạt động trên HTTPS. Vui lòng truy cập qua link GitHub Pages: https://trannhutthien.github.io/quanlytaisan/'
-      } else if (error.message?.includes('HTTPS')) {
-        errorMsg = 'Cần truy cập qua HTTPS'
-        errorDetail = 'Camera không hoạt động trên HTTP. Vui lòng truy cập: https://trannhutthien.github.io/quanlytaisan/'
-      } else if (error.message?.includes('OverconstrainedError')) {
-        errorMsg = 'Camera không hỗ trợ cấu hình yêu cầu'
-        errorDetail = 'Thử sử dụng camera khác hoặc cấu hình khác'
+      // Kiểm tra xem error có phải là object không
+      if (error && typeof error === 'object') {
+        const errorName = error.name || error.constructor?.name || 'Unknown'
+        const errorMessage = error.message || error.toString() || 'No message'
+        errorTechnical = `${errorName}: ${errorMessage}`
+        
+        if (errorName === 'NotAllowedError' || errorName === 'PermissionDeniedError') {
+          errorMsg = 'Vui lòng cấp quyền truy cập camera'
+          errorDetail = 'Vào cài đặt trình duyệt để cho phép quyền camera cho website này'
+        } else if (errorName === 'NotFoundError' || errorName === 'DevicesNotFoundError') {
+          errorMsg = 'Không tìm thấy camera trên thiết bị'
+          errorDetail = 'Thiết bị của bạn không có camera hoặc camera không được kích hoạt'
+        } else if (errorName === 'NotReadableError' || errorName === 'TrackStartError') {
+          errorMsg = 'Camera đang được sử dụng bởi ứng dụng khác'
+          errorDetail = 'Vui lòng đóng các ứng dụng khác đang dùng camera'
+        } else if (errorName === 'NotSupportedError' || errorName === 'TypeError') {
+          errorMsg = 'Trình duyệt không hỗ trợ hoặc cấu hình không phù hợp'
+          errorDetail = `Camera không hỗ trợ cấu hình: ${JSON.stringify(cameraConfig)}`
+        } else if (errorName === 'OverconstrainedError') {
+          errorMsg = 'Yêu cầu camera không phù hợp'
+          errorDetail = 'Camera không hỗ trợ cấu hình yêu cầu. Thử sử dụng camera khác.'
+        } else {
+          errorMsg = 'Lỗi không xác định'
+          errorDetail = errorMessage
+        }
+      } else if (typeof error === 'string') {
+        errorTechnical = error
+        errorDetail = error
+      } else {
+        errorTechnical = `Unknown error type: ${typeof error}`
+        errorDetail = 'Lỗi không xác định, kiểm tra console để biết thêm chi tiết'
       }
       
       setCameraError({ 
         message: errorMsg, 
         detail: errorDetail,
-        technical: `${error.name}: ${error.message}`
+        technical: errorTechnical
       })
       message.error(errorMsg)
       setIsScanning(false)
