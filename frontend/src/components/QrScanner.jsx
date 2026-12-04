@@ -62,15 +62,20 @@ const QrScanner = ({ onScan, onError, onScanSuccess, onScanError }) => {
 
       // Thử dùng camera sau (environment) cho mobile trước
       let cameraConfig
+      let html5QrcodeConfig
       
-      // Thử 1: Dùng facingMode thay vì deviceId (iOS thích hơn)
-      addDebugLog('Bước 3: Sử dụng facingMode: environment')
+      // Config cho getUserMedia (test)
       cameraConfig = { facingMode: { ideal: 'environment' } }
       
-      addDebugLog(`Config: ${JSON.stringify(cameraConfig)}`)
+      // Config cho html5-qrcode (khác với getUserMedia!)
+      // html5-qrcode chỉ chấp nhận: "user", "environment", hoặc { exact: "environment" }
+      html5QrcodeConfig = { facingMode: "environment" }
+      
+      addDebugLog('Bước 3: Sử dụng facingMode: environment')
+      addDebugLog(`getUserMedia config: ${JSON.stringify(cameraConfig)}`)
+      addDebugLog(`Html5Qrcode config: ${JSON.stringify(html5QrcodeConfig)}`)
 
       addDebugLog('Bước 4: Yêu cầu quyền truy cập camera...')
-      addDebugLog(`Config: ${JSON.stringify(cameraConfig)}`)
       
       // Thử request quyền getUserMedia trực tiếp trước
       addDebugLog('Bước 4a: Test getUserMedia trực tiếp...')
@@ -90,7 +95,7 @@ const QrScanner = ({ onScan, onError, onScanSuccess, onScanError }) => {
       
       addDebugLog('Bước 5: Khởi động Html5Qrcode scanner...')
       await html5QrcodeRef.current.start(
-        cameraConfig,
+        html5QrcodeConfig,  // Dùng config đơn giản cho html5-qrcode
         {
           fps: 10, // Giảm fps để tiết kiệm pin trên mobile
           qrbox: (viewfinderWidth, viewfinderHeight) => {
