@@ -63,28 +63,11 @@ const QrScanner = ({ onScan, onError, onScanSuccess, onScanError }) => {
       // Thử dùng camera sau (environment) cho mobile trước
       let cameraConfig
       
-      // Nếu có nhiều hơn 1 camera, ưu tiên camera sau
-      if (availableCameras.length > 1) {
-        addDebugLog('Bước 3: Tìm camera sau (back camera)...')
-        // Tìm camera sau (thường có label chứa "back" hoặc "rear")
-        const backCamera = availableCameras.find(cam => 
-          cam.label?.toLowerCase().includes('back') || 
-          cam.label?.toLowerCase().includes('rear') ||
-          cam.label?.toLowerCase().includes('environment')
-        )
-        
-        if (backCamera) {
-          cameraConfig = { deviceId: { exact: backCamera.id } }
-          addDebugLog(`Sử dụng camera: ${backCamera.label} (ID: ${backCamera.id})`)
-        } else {
-          cameraConfig = { facingMode: { ideal: 'environment' } }
-          addDebugLog('Không tìm thấy back camera, dùng facingMode: environment')
-        }
-      } else {
-        // Chỉ có 1 camera thì dùng luôn
-        cameraConfig = { deviceId: { exact: availableCameras[0].id } }
-        addDebugLog(`Chỉ có 1 camera: ${availableCameras[0].label} (ID: ${availableCameras[0].id})`)
-      }
+      // Thử 1: Dùng facingMode thay vì deviceId (iOS thích hơn)
+      addDebugLog('Bước 3: Sử dụng facingMode: environment')
+      cameraConfig = { facingMode: { ideal: 'environment' } }
+      
+      addDebugLog(`Config: ${JSON.stringify(cameraConfig)}`)
 
       addDebugLog('Bước 4: Yêu cầu quyền truy cập camera...')
       addDebugLog(`Config: ${JSON.stringify(cameraConfig)}`)
