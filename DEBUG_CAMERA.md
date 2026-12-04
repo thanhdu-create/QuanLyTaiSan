@@ -1,8 +1,31 @@
 # 🐛 Hướng dẫn Debug lỗi Camera
 
-## 🎯 Phiên bản mới (commit: a6acf6f)
+## ✅ TRẤN AN: HTTPS LÀ ĐÚNG RỒI!
 
-Đã thêm **Debug Log chi tiết** để xem chính xác lỗi gì đang xảy ra.
+Theo **Mozilla Developer Network (MDN)** - nguồn chính thức:
+
+> **Camera chỉ hoạt động trên:**
+> - ✅ **HTTPS** (như `https://trannhutthien.github.io/quanlytaisan/`)
+> - ✅ **localhost** (như `http://localhost:5173/`)
+> - ✅ **file:///** (mở file HTML trực tiếp)
+
+**→ Bạn đang dùng HTTPS là ĐÚNG RỒI! 👍**
+
+Lỗi không phải do HTTP/HTTPS, mà có thể do:
+1. Quyền camera bị deny
+2. Camera đang được app khác dùng
+3. iOS Safari cache quyền cũ
+4. Config camera không tương thích với iOS
+
+---
+
+## 🎯 Phiên bản mới (commit: 350a255)
+
+**Thay đổi**: Đơn giản hóa config camera - dùng `facingMode` thay vì `deviceId`
+- iOS Safari thích `facingMode` hơn
+- Tương thích tốt hơn với nhiều camera
+
+---
 
 ## 📱 Cách xem Debug Log:
 
@@ -111,8 +134,8 @@ Khi gửi thông tin cho tôi, hãy bao gồm:
 
 ## 🔄 Deploy Status
 
-✅ **Code mới đã push**: commit `a6acf6f`
-✅ **Nội dung**: Thêm debug log chi tiết
+✅ **Code mới đã push**: commit `350a255`
+✅ **Nội dung**: Đơn giản hóa config camera cho iOS Safari
 ⏱️ **Thời gian deploy**: ~2-3 phút
 🌐 **Link test**: https://trannhutthien.github.io/quanlytaisan/
 
