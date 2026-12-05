@@ -2,20 +2,21 @@ package com.tvu.quanlytaisan.controller;
 
 import com.tvu.quanlytaisan.dto.request.DotKiemKeRequest;
 import com.tvu.quanlytaisan.dto.request.KiemKeRequest;
-import com.tvu.quanlytaisan.dto.response.ApiResponse;
-import com.tvu.quanlytaisan.dto.response.ChiTietKiemKeResponse;
-import com.tvu.quanlytaisan.dto.response.DotKiemKeResponse;
+import com.tvu.quanlytaisan.dto.request.QuetNhanhRequest;
+import com.tvu.quanlytaisan.dto.response.*;
 import com.tvu.quanlytaisan.entity.NguoiDung;
 import com.tvu.quanlytaisan.enums.TrangThaiDotKiemKe;
 import com.tvu.quanlytaisan.exception.ResourceNotFoundException;
 import com.tvu.quanlytaisan.repository.NguoiDungRepository;
 import com.tvu.quanlytaisan.service.KiemKeService;
+import com.tvu.quanlytaisan.service.KiemKeVisualService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -24,6 +25,7 @@ import java.util.List;
 public class KiemKeController {
     
     private final KiemKeService kiemKeService;
+    private final KiemKeVisualService kiemKeVisualService;
     private final NguoiDungRepository nguoiDungRepository;
     
     @PostMapping("/dot-kiem-ke")
@@ -77,6 +79,90 @@ public class KiemKeController {
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('PERM_KIEMKE')")
     public ResponseEntity<ApiResponse<DotKiemKeResponse>> dongDotKiemKe(@PathVariable Long id) {
         DotKiemKeResponse response = kiemKeService.dongDotKiemKe(id);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+    
+    // ========== API MỚI CHO KIỂM KÊ TRỰC QUAN ==========
+    
+    /**
+     * API 1: Lấy danh sách tài sản theo phòng để hiển thị trực quan
+     * GET /kiem-ke/{dotkiemkeId}/phong/{vitriId}/tai-san
+     */
+    @GetMapping("/{dotkiemkeId}/phong/{vitriId}/tai-san")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public ResponseEntity<ApiResponse<List<TaiSanKiemKeResponse>>> getDanhSachTaiSanTheoPhong(
+            @PathVariable Long dotkiemkeId,
+            @PathVariable Integer vitriId) {
+        List<TaiSanKiemKeResponse> response = kiemKeVisualService.getDanhSachTaiSanTheoPhong(dotkiemkeId, vitriId);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+    
+    /**
+     * API 2: Quét nhanh tài sản - tự động cập nhật trạng thái
+     * POST /kiem-ke/quet-nhanh
+     */
+    @PostMapping("/quet-nhanh")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public ResponseEntity<ApiResponse<QuetNhanhResponse>> quetNhanhTaiSan(
+            @Valid @RequestBody QuetNhanhRequest request,
+            Authentication authentication) {
+        Long nguoidungId = getNguoidungIdFromAuthentication(authentication);
+        QuetNhanhResponse response = kiemKeVisualService.quetNhanhTaiSan(request, nguoidungId);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+    
+    /**
+     * API 3: Lấy danh sách tài sản chưa kiểm (thiếu)
+     * GET /kiem-ke/{dotkiemkeId}/phong/{vitriId}/thieu
+     */
+    @GetMapping("/{dotkiemkeId}/phong/{vitriId}/thieu")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public ResponseEntity<ApiResponse<List<TaiSanKiemKeResponse>>> getDanhSachTaiSanThieu(
+            @PathVariable Long dotkiemkeId,
+            @PathVariable Integer vitriId) {
+        List<TaiSanKiemKeResponse> response = kiemKeVisualService.getDanhSachTaiSanThieu(dotkiemkeId, vitriId);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+    
+    /**
+     * API 4: Lấy danh sách tài sản dư/lạc phòng
+     * GET /kiem-ke/{dotkiemkeId}/tai-san-du
+     */
+    @GetMapping("/{dotkiemkeId}/tai-san-du")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public ResponseEntity<ApiResponse<List<TaiSanKiemKeResponse>>> getDanhSachTaiSanDu(
+            @PathVariable Long dotkiemkeId) {
+        List<TaiSanKiemKeResponse> response = kiemKeVisualService.getDanhSachTaiSanDu(dotkiemkeId);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+    
+    /**
+     * API 5: Lấy thống kê kiểm kê theo phòng
+     * GET /kiem-ke/{dotkiemkeId}/phong/{vitriId}/thong-ke
+     */
+    @GetMapping("/{dotkiemkeId}/phong/{vitriId}/thong-ke")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public ResponseEntity<ApiResponse<ThongKePhongResponse>> getThongKePhong(
+            @PathVariable Long dotkiemkeId,
+            @PathVariable Integer vitriId) {
+        ThongKePhongResponse response = kiemKeVisualService.getThongKePhong(dotkiemkeId, vitriId);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+    
+    /**
+     * API 6: Chuyển tài sản về đúng phòng
+     * PUT /kiem-ke/{dotkiemkeId}/tai-san/{taisanId}/chuyen-phong
+     */
+    @PutMapping("/{dotkiemkeId}/tai-san/{taisanId}/chuyen-phong")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public ResponseEntity<ApiResponse<TaiSanKiemKeResponse>> chuyenTaiSanVePhong(
+            @PathVariable Long dotkiemkeId,
+            @PathVariable Long taisanId,
+            @RequestParam Integer vitriMoiId,
+            Authentication authentication) {
+        Long nguoidungId = getNguoidungIdFromAuthentication(authentication);
+        TaiSanKiemKeResponse response = kiemKeVisualService.chuyenTaiSanVePhong(
+                dotkiemkeId, taisanId, vitriMoiId, nguoidungId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
     

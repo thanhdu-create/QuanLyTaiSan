@@ -6,8 +6,8 @@ const PhamViKiemKeCard = ({ value, currentValue, onClick, title, description }) 
       onClick={onClick}
       style={{
         border: isSelected ? '2px solid #1890ff' : '1px solid #d9d9d9',
-        borderRadius: '6px',
-        padding: '12px',
+        borderRadius: '4px',
+        padding: '8px',
         cursor: 'pointer',
         transition: 'all 0.3s ease',
         backgroundColor: isSelected ? '#e6f7ff' : '#fff',
@@ -27,20 +27,21 @@ const PhamViKiemKeCard = ({ value, currentValue, onClick, title, description }) 
         }
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', marginBottom: '6px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', marginBottom: '2px' }}>
         <div
           style={{
-            width: '16px',
-            height: '16px',
+            width: '12px',
+            height: '12px',
             borderRadius: '50%',
-            border: isSelected ? '5px solid #1890ff' : '2px solid #d9d9d9',
-            marginRight: '8px',
+            border: isSelected ? '4px solid #1890ff' : '2px solid #d9d9d9',
+            marginRight: '6px',
             transition: 'all 0.3s ease',
+            flexShrink: 0,
           }}
         />
-        <strong style={{ fontSize: '14px' }}>{title}</strong>
+        <strong style={{ fontSize: '12px' }}>{title}</strong>
       </div>
-      <div style={{ fontSize: '12px', color: '#8c8c8c', marginLeft: '24px' }}>
+      <div style={{ fontSize: '11px', color: '#8c8c8c', marginLeft: '18px', lineHeight: '1.3' }}>
         {description}
       </div>
     </div>

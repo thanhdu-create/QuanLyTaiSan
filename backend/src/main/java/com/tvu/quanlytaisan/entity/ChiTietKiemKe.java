@@ -1,6 +1,7 @@
 package com.tvu.quanlytaisan.entity;
 
 import com.tvu.quanlytaisan.enums.KetQuaKiemKe;
+import com.tvu.quanlytaisan.enums.LoaiPhatHien;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -36,6 +37,10 @@ public class ChiTietKiemKe {
     @Enumerated(EnumType.STRING)
     @Column(name = "ketqua", nullable = false)
     private KetQuaKiemKe ketqua = KetQuaKiemKe.CHUAKIEM;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(name = "loaiphatthien", length = 30)
+    private LoaiPhatHien loaiphatthien = LoaiPhatHien.DUNGVITRI;
     
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoidung_id")

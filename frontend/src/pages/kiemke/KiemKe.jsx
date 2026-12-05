@@ -1,11 +1,12 @@
-import { useState, useEffect } from 'react'
-import { Tabs, message } from 'antd'
-import { UnorderedListOutlined, QrcodeOutlined } from '@ant-design/icons'
+import { useState } from 'react'
+import { Tabs } from 'antd'
+import { UnorderedListOutlined, QrcodeOutlined, ScanOutlined } from '@ant-design/icons'
 import DanhSachDotKiemKe from './tabs/DanhSachDotKiemKe'
 import QuetKiemKe from './tabs/QuetKiemKe'
+import KiemKeTrucQuan from './tabs/KiemKeTrucQuan'
 
 const KiemKe = () => {
-  const [activeTab, setActiveTab] = useState('danh-sach')
+  const [activeTab, setActiveTab] = useState('truc-quan')
 
   const tabs = [
     {
@@ -19,11 +20,21 @@ const KiemKe = () => {
       children: <DanhSachDotKiemKe />,
     },
     {
+      key: 'truc-quan',
+      label: (
+        <span>
+          <ScanOutlined />
+          Kiểm kê trực quan
+        </span>
+      ),
+      children: <KiemKeTrucQuan />,
+    },
+    {
       key: 'quet-kiem-ke',
       label: (
         <span>
           <QrcodeOutlined />
-          Quét kiểm kê
+          Quét kiểm kê (Cũ)
         </span>
       ),
       children: <QuetKiemKe />,

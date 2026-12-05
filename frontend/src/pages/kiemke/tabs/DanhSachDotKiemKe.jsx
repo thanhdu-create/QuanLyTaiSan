@@ -451,14 +451,15 @@ const DanhSachDotKiemKe = () => {
           setSelectedKhoa(null)
         }}
         footer={null}
-        width={isMobile ? '100%' : isTablet ? '90%' : 700}
-        style={isMobile ? { top: 0, maxWidth: '100vw', paddingBottom: 0 } : {}}
-        styles={isMobile ? { body: { maxHeight: 'calc(100vh - 110px)', overflowY: 'auto' } } : {}}
+        width={380}
+        style={{ top: 20 }}
+        styles={{ body: { padding: '16px' } }}
       >
         <Form
           form={form}
           layout="vertical"
           onFinish={handleSubmit}
+          size="small"
         >
           <Form.Item
             name="tendot"
@@ -467,15 +468,16 @@ const DanhSachDotKiemKe = () => {
               { required: true, message: 'Vui lòng nhập tên đợt kiểm kê' },
               { max: 150, message: 'Tên đợt không được quá 150 ký tự' },
             ]}
+            style={{ marginBottom: 12 }}
           >
             <Input placeholder="VD: Kiểm kê Quý 1/2026" />
           </Form.Item>
 
-          <Form.Item label="Phạm vi kiểm kê">
+          <Form.Item label="Phạm vi kiểm kê" style={{ marginBottom: 12 }}>
             <div style={{ 
               display: 'grid', 
-              gridTemplateColumns: isMobile ? '1fr' : isTablet ? '1fr 1fr' : '1fr 1fr 1fr', 
-              gap: '10px' 
+              gridTemplateColumns: '1fr', 
+              gap: '6px' 
             }}>
               <PhamViKiemKeCard
                 value="TOAN_TRUONG"
@@ -575,6 +577,7 @@ const DanhSachDotKiemKe = () => {
               name="truongId"
               label="Chọn đơn vị cấp Trường"
               rules={[{ required: true, message: 'Vui lòng chọn đơn vị cấp Trường' }]}
+              style={{ marginBottom: 12 }}
             >
               <Select
                 placeholder="Chọn đơn vị cấp Trường"
@@ -597,6 +600,7 @@ const DanhSachDotKiemKe = () => {
                 name="truongId"
                 label="Bước 1: Chọn Trường"
                 rules={[{ required: true, message: 'Vui lòng chọn Trường' }]}
+                style={{ marginBottom: 12 }}
               >
                 <Select
                   placeholder="Chọn Trường"
@@ -618,6 +622,7 @@ const DanhSachDotKiemKe = () => {
                   name="khoaId"
                   label="Bước 2: Chọn Khoa"
                   rules={[{ required: true, message: 'Vui lòng chọn Khoa' }]}
+                  style={{ marginBottom: 12 }}
                 >
                   <Select
                     placeholder="Chọn Khoa"
@@ -642,6 +647,7 @@ const DanhSachDotKiemKe = () => {
                 name="truongId"
                 label="Bước 1: Chọn Trường"
                 rules={[{ required: true, message: 'Vui lòng chọn Trường' }]}
+                style={{ marginBottom: 12 }}
               >
                 <Select
                   placeholder="Chọn Trường"
@@ -663,6 +669,7 @@ const DanhSachDotKiemKe = () => {
                   name="khoaId"
                   label="Bước 2: Chọn Khoa"
                   rules={[{ required: true, message: 'Vui lòng chọn Khoa' }]}
+                  style={{ marginBottom: 12 }}
                 >
                   <Select
                     placeholder="Chọn Khoa"
@@ -685,6 +692,7 @@ const DanhSachDotKiemKe = () => {
                   name="phongbanId"
                   label="Bước 3: Chọn Phòng ban"
                   rules={[{ required: true, message: 'Vui lòng chọn Phòng ban' }]}
+                  style={{ marginBottom: 12 }}
                 >
                   <Select
                     placeholder="Chọn Phòng ban"
@@ -708,6 +716,7 @@ const DanhSachDotKiemKe = () => {
               name="vitriId"
               label="Chọn vị trí (Phòng)"
               rules={[{ required: true, message: 'Vui lòng chọn vị trí' }]}
+              style={{ marginBottom: 12 }}
             >
               <Select
                 placeholder="Chọn vị trí phòng cụ thể"
@@ -730,6 +739,7 @@ const DanhSachDotKiemKe = () => {
             rules={[
               { required: true, message: 'Vui lòng chọn ngày bắt đầu' },
             ]}
+            style={{ marginBottom: 12 }}
           >
             <DatePicker 
               format="DD/MM/YYYY" 

@@ -1,6 +1,7 @@
 package com.tvu.quanlytaisan.entity;
 
 import com.tvu.quanlytaisan.entity.base.BaseEntity;
+import com.tvu.quanlytaisan.enums.LoaiSoHuu;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -62,6 +63,10 @@ public class TaiSan extends BaseEntity {
     
     @Column(name = "daxoa", nullable = false)
     private Boolean daxoa = false;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(name = "loaisohuu", length = 20, nullable = false)
+    private LoaiSoHuu loaisohuu = LoaiSoHuu.DONVI;
     
     // Removed ngaytao field - using created_at from BaseEntity instead
 }
