@@ -1,13 +1,14 @@
-import { useState, useEffect } from 'react'
-import { Tabs, Card, Grid } from 'antd'
+import { useState, lazy, Suspense } from 'react'
+import { Tabs, Card, Grid, Spin } from 'antd'
 import { ApartmentOutlined, EnvironmentOutlined } from '@ant-design/icons'
-import DonViTab from './tabs/DonViTab'
-import ViTriTab from './tabs/ViTriTab'
+
+// Lazy load tabs để không load cả 2 cùng lúc
+const DonViTab = lazy(() => import('./tabs/DonViTab'))
+const ViTriTab = lazy(() => import('./tabs/ViTriTab'))
 
 const DonViViTri = () => {
   const [activeTab, setActiveTab] = useState('donvi')
   const screens = Grid.useBreakpoint()
-  // Phone: dưới breakpoint md (768px)
   const isMobile = screens.md === false
 
   const tabs = [
@@ -19,7 +20,11 @@ const DonViViTri = () => {
           Đơn vị
         </span>
       ),
-      children: <DonViTab />,
+      children: (
+        <Suspense fallback={<div style={{ textAlign: 'center', padding: 50 }}><Spin /></div>}>
+          <DonViTab />
+        </Suspense>
+      ),
     },
     {
       key: 'vitri',
@@ -29,7 +34,11 @@ const DonViViTri = () => {
           Vị trí
         </span>
       ),
-      children: <ViTriTab />,
+      children: (
+        <Suspense fallback={<div style={{ textAlign: 'center', padding: 50 }}><Spin /></div>}>
+          <ViTriTab />
+        </Suspense>
+      ),
     },
   ]
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Table, Button, Modal, Form, Input, Space, message, Select, Segmented, Dropdown, Grid, Empty, Pagination, Spin, Card } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, AppstoreOutlined, BankOutlined, ApartmentOutlined, HomeOutlined } from '@ant-design/icons'
 import donviApi from '../../../api/donviApi'
@@ -8,7 +8,6 @@ import dayjs from 'dayjs'
 
 const DonViTab = () => {
   const [data, setData] = useState([])
-  const [filteredData, setFilteredData] = useState([])
   const [loading, setLoading] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingId, setEditingId] = useState(null)
@@ -16,21 +15,13 @@ const DonViTab = () => {
   const [form] = Form.useForm()
 
   const screens = Grid.useBreakpoint()
-  // Phone: dưới breakpoint md (768px); tablet/desktop dùng bảng
   const isMobile = screens.md === false
   const [mobilePage, setMobilePage] = useState(1)
   const MOBILE_PAGE_SIZE = 10
-  const mobileTotalPages = Math.max(1, Math.ceil(filteredData.length / MOBILE_PAGE_SIZE))
-  const safeMobilePage = Math.min(mobilePage, mobileTotalPages)
-  const mobileData = filteredData.slice((safeMobilePage - 1) * MOBILE_PAGE_SIZE, safeMobilePage * MOBILE_PAGE_SIZE)
 
   useEffect(() => {
     fetchData()
   }, [])
-
-  useEffect(() => {
-    filterDataByCapDonVi()
-  }, [capDonVi, data])
 
   const fetchData = async () => {
     try {
@@ -44,48 +35,46 @@ const DonViTab = () => {
     }
   }
 
-  const filterDataByCapDonVi = () => {
-    let filtered = []
-    
-    // Helper function để xác định cấp độ của đơn vị
-    const getCapDonVi = (donvi) => {
-      if (!donvi.donviCha) {
-        return 0 // Cấp trường
-      }
+  // Helper function để xác định cấp độ của đơn vị (memoized)
+  const getCapDonVi = useMemo(() => {
+    return (donvi) => {
+      if (!donvi.donviCha) return 0 // Cấp trường
       
-      // Tìm đơn vị cha trong data để kiểm tra ông nội
       const cha = data.find(dv => dv.donviId === donvi.donviCha.donviId)
-      if (!cha) {
-        return 1 // Không tìm thấy cha, giả định là cấp khoa
-      }
+      if (!cha || !cha.donviCha) return 1 // Cấp khoa
       
-      if (!cha.donviCha) {
-        return 1 // Cha không có cha => đây là cấp khoa
-      }
-      
-      return 2 // Cha có cha => đây là cấp phòng ban
+      return 2 // Cấp phòng ban
     }
-    
+  }, [data])
+
+  // Filter data by cap don vi (memoized)
+  const filteredData = useMemo(() => {
     switch (capDonVi) {
       case 'ALL':
-        filtered = data
-        break
+        return data
       case 'TRUONG':
-        filtered = data.filter(dv => getCapDonVi(dv) === 0)
-        break
+        return data.filter(dv => getCapDonVi(dv) === 0)
       case 'KHOA':
-        filtered = data.filter(dv => getCapDonVi(dv) === 1)
-        break
+        return data.filter(dv => getCapDonVi(dv) === 1)
       case 'PHONGBAN':
-        filtered = data.filter(dv => getCapDonVi(dv) === 2)
-        break
+        return data.filter(dv => getCapDonVi(dv) === 2)
       default:
-        filtered = data
+        return data
     }
-    
-    setFilteredData(filtered)
-    setMobilePage(1)
-  }
+  }, [capDonVi, data, getCapDonVi])
+
+  // Mobile pagination (memoized)
+  const { mobileTotalPages, safeMobilePage, mobileData } = useMemo(() => {
+    const totalPages = Math.max(1, Math.ceil(filteredData.length / MOBILE_PAGE_SIZE))
+    const safePage = Math.min(mobilePage, totalPages)
+    const startIdx = (safePage - 1) * MOBILE_PAGE_SIZE
+    const endIdx = safePage * MOBILE_PAGE_SIZE
+    return {
+      mobileTotalPages: totalPages,
+      safeMobilePage: safePage,
+      mobileData: filteredData.slice(startIdx, endIdx)
+    }
+  }, [filteredData, mobilePage])
 
   const handleCapDonViChange = (value) => {
     setCapDonVi(value)
