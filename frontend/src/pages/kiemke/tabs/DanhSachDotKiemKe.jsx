@@ -13,7 +13,7 @@ import dayjs from 'dayjs'
 
 const { useBreakpoint } = Grid
 
-const DanhSachDotKiemKe = () => {
+const DanhSachDotKiemKe = ({ onStartKiemKe }) => {
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -33,6 +33,14 @@ const DanhSachDotKiemKe = () => {
   const screens = useBreakpoint()
   const isMobile = screens.xs || screens.sm
   const isTablet = screens.md && !screens.lg
+
+  const handleBatDauKiemKe = (dot) => {
+    setIsDetailModalOpen(false)
+    setSelectedDot(null)
+    if (onStartKiemKe) {
+      onStartKiemKe(dot)
+    }
+  }
 
   useEffect(() => {
     fetchData()
@@ -776,6 +784,7 @@ const DanhSachDotKiemKe = () => {
             setSelectedDot(null)
             fetchData()
           }}
+          onBatDauKiemKe={handleBatDauKiemKe}
         />
       )}
     </Card>

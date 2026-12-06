@@ -9,7 +9,7 @@ import { KET_QUA_KIEM_KE, KET_QUA_KIEM_KE_LABEL, TRANG_THAI_DOT_KIEM_KE } from '
 
 const { useBreakpoint } = Grid
 
-const QuetKiemKe = () => {
+const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
   const [dotKiemKeList, setDotKiemKeList] = useState([])
   const [selectedDot, setSelectedDot] = useState(null)
   const [viTriList, setViTriList] = useState([])
@@ -27,10 +27,22 @@ const QuetKiemKe = () => {
     fetchViTri()
   }, [])
 
+  // Auto-select dot when passed from parent
+  useEffect(() => {
+    if (initialSelectedDot) {
+      setSelectedDot(initialSelectedDot)
+      setIsScanning(true) // Auto start scanning when coming from "Bắt đầu kiểm kê"
+    }
+  }, [initialSelectedDot])
+
   const fetchDotKiemKe = async () => {
     try {
       const response = await kiemkeApi.getAllDotKiemKe(TRANG_THAI_DOT_KIEM_KE.DANGMO)
       setDotKiemKeList(response.data)
+      // Tự động chọn đợt đầu tiên nếu có
+      if (response.data && response.data.length > 0) {
+        setSelectedDot(response.data[0])
+      }
     } catch (error) {
       message.error('Không thể tải danh sách đợt kiểm kê')
     }

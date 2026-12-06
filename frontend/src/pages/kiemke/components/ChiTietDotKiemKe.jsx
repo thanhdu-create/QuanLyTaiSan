@@ -10,7 +10,7 @@ import dayjs from 'dayjs'
 
 const { useBreakpoint } = Grid
 
-const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose }) => {
+const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(false)
   const [isScanning, setIsScanning] = useState(false)
@@ -291,7 +291,23 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose }) => {
       title={isMobile ? dotKiemKe?.tendot : `Chi tiết: ${dotKiemKe?.tendot}`}
       open={visible}
       onCancel={onClose}
-      footer={null}
+      footer={
+        <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+          <Button onClick={onClose}>Đóng</Button>
+          {onBatDauKiemKe && (
+            <Button
+              type="primary"
+              icon={<QrcodeOutlined />}
+              onClick={() => {
+                onBatDauKiemKe(dotKiemKe)
+                onClose()
+              }}
+            >
+              Bắt đầu kiểm kê
+            </Button>
+          )}
+        </Space>
+      }
       width={isMobile ? '100%' : isTablet ? '95%' : 1400}
       style={isMobile ? { top: 0, maxWidth: '100%', margin: 0, padding: 0 } : { top: 20 }}
       styles={isMobile ? { body: { padding: '12px' } } : undefined}

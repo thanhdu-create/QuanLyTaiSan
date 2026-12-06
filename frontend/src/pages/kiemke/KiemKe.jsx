@@ -1,12 +1,17 @@
 import { useState } from 'react'
 import { Tabs } from 'antd'
-import { UnorderedListOutlined, QrcodeOutlined, ScanOutlined } from '@ant-design/icons'
+import { UnorderedListOutlined, QrcodeOutlined } from '@ant-design/icons'
 import DanhSachDotKiemKe from './tabs/DanhSachDotKiemKe'
 import QuetKiemKe from './tabs/QuetKiemKe'
-import KiemKeTrucQuan from './tabs/KiemKeTrucQuan'
 
 const KiemKe = () => {
-  const [activeTab, setActiveTab] = useState('truc-quan')
+  const [activeTab, setActiveTab] = useState('danh-sach')
+  const [selectedDotForScan, setSelectedDotForScan] = useState(null)
+
+  const handleStartKiemKe = (dot) => {
+    setSelectedDotForScan(dot)
+    setActiveTab('quet-kiem-ke')
+  }
 
   const tabs = [
     {
@@ -14,30 +19,20 @@ const KiemKe = () => {
       label: (
         <span>
           <UnorderedListOutlined />
-          Danh sách đợt kiểm kê
+          Quản lý đợt kiểm kê
         </span>
       ),
-      children: <DanhSachDotKiemKe />,
-    },
-    {
-      key: 'truc-quan',
-      label: (
-        <span>
-          <ScanOutlined />
-          Kiểm kê trực quan
-        </span>
-      ),
-      children: <KiemKeTrucQuan />,
+      children: <DanhSachDotKiemKe onStartKiemKe={handleStartKiemKe} />,
     },
     {
       key: 'quet-kiem-ke',
       label: (
         <span>
           <QrcodeOutlined />
-          Quét kiểm kê (Cũ)
+          Quét kiểm kê
         </span>
       ),
-      children: <QuetKiemKe />,
+      children: <QuetKiemKe selectedDot={selectedDotForScan} />,
     },
   ]
 
