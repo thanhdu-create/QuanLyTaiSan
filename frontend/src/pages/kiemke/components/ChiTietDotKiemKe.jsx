@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Modal, Table, Tag, Space, Spin, message, Card, Row, Col, Statistic, Progress, Button, Radio, Select, Grid } from 'antd'
-import { CheckCircleOutlined, CloseCircleOutlined, WarningOutlined, QuestionCircleOutlined, FileTextOutlined, QrcodeOutlined } from '@ant-design/icons'
+import { Modal, Tag, Space, Spin, message, Card, Row, Col, Statistic, Progress, Button, Radio, Select, Grid, Descriptions, Collapse, Badge } from 'antd'
+import { CheckCircleOutlined, CloseCircleOutlined, WarningOutlined, QuestionCircleOutlined, FileTextOutlined, QrcodeOutlined, EyeOutlined, DownOutlined, FilePdfOutlined, DownloadOutlined, FileWordOutlined } from '@ant-design/icons'
 import kiemkeApi from '../../../api/kiemkeApi'
 import taisanApi from '../../../api/taisanApi'
 import viTriApi from '../../../api/vitriApi'
@@ -19,6 +19,10 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
   const [vitrithucteId, setVitrithucteId] = useState(null)
   const [viTriList, setViTriList] = useState([])
   const [saving, setSaving] = useState(false)
+  const [selectedTaiSan, setSelectedTaiSan] = useState(null)
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
+  const [filterKetQua, setFilterKetQua] = useState('ALL') // ALL, CHUAKIEM, CO, LECHVITRI, THIEU
+  const [exporting, setExporting] = useState(false)
   
   const screens = useBreakpoint()
   const isMobile = screens.xs || screens.sm
@@ -120,6 +124,140 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
     setVitrithucteId(null)
   }
 
+  const handleViewTaiSanDetail = (record) => {
+    setSelectedTaiSan(record)
+    setIsDetailModalOpen(true)
+  }
+
+  const handleExportWord = async () => {
+    try {
+      setExporting(true)
+      const response = await kiemkeApi.exportDotKiemKeToWord(dotKiemKe.dotkiemkeId)
+      
+      // Tạo blob từ response
+      const blob = new Blob([response], { 
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' 
+      })
+      
+      // Tạo URL và download
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `BaoCaoKiemKe_${dotKiemKe.tendot.replace(/[^a-zA-Z0-9]/g, '_')}.docx`
+      document.body.appendChild(link)
+      link.click()
+      
+      // Cleanup
+      window.URL.revokeObjectURL(url)
+      document.body.removeChild(link)
+      
+      message.success('Xuất báo cáo thành công')
+    } catch (error) {
+      message.error('Không thể xuất báo cáo: ' + (error.response?.data?.message || error.message))
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  // Lọc dữ liệu theo kết quả
+  const filteredData = data.filter(record => {
+    if (filterKetQua === 'ALL') return true
+    if (filterKetQua === 'CHUAKIEM') return !record.ketqua
+    return record.ketqua === filterKetQua
+  })
+
+  // Render từng panel trong Collapse
+  const renderCollapsePanel = (record, index) => {
+    const getStatusIcon = (ketqua) => {
+      if (!ketqua) return <QuestionCircleOutlined style={{ color: '#d9d9d9' }} />
+      const icons = {
+        [KET_QUA_KIEM_KE.CO]: <CheckCircleOutlined style={{ color: '#52c41a' }} />,
+        [KET_QUA_KIEM_KE.LECHVITRI]: <WarningOutlined style={{ color: '#faad14' }} />,
+        [KET_QUA_KIEM_KE.THIEU]: <CloseCircleOutlined style={{ color: '#ff4d4f' }} />,
+      }
+      return icons[ketqua]
+    }
+
+    const getStatusTag = (ketqua) => {
+      if (!ketqua) {
+        return <Tag icon={<QuestionCircleOutlined />} color="default">Chưa kiểm</Tag>
+      }
+      const icon = {
+        [KET_QUA_KIEM_KE.CO]: <CheckCircleOutlined />,
+        [KET_QUA_KIEM_KE.LECHVITRI]: <WarningOutlined />,
+        [KET_QUA_KIEM_KE.THIEU]: <CloseCircleOutlined />,
+      }[ketqua]
+      return (
+        <Tag icon={icon} color={KET_QUA_KIEM_KE_COLOR[ketqua]}>
+          {KET_QUA_KIEM_KE_LABEL[ketqua]}
+        </Tag>
+      )
+    }
+
+    const header = (
+      <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+        <Space>
+          {getStatusIcon(record.ketqua)}
+          <span style={{ fontWeight: 500 }}>
+            #{index + 1}. {record.mataisan}
+          </span>
+          {!isMobile && <span style={{ color: '#666' }}>- {record.tentaisan}</span>}
+        </Space>
+        {getStatusTag(record.ketqua)}
+      </Space>
+    )
+
+    const content = (
+      <Descriptions bordered size="small" column={isMobile ? 1 : 2}>
+        <Descriptions.Item label="Mã tài sản" span={isMobile ? 1 : 2}>
+          <strong style={{ color: '#1890ff' }}>{record.mataisan}</strong>
+        </Descriptions.Item>
+        <Descriptions.Item label="Tên tài sản" span={isMobile ? 1 : 2}>
+          {record.tentaisan}
+        </Descriptions.Item>
+        <Descriptions.Item label="Loại tài sản">
+          {record.tenloai}
+        </Descriptions.Item>
+        <Descriptions.Item label="Vị trí đăng ký">
+          <div>
+            <div>{record.tenvitri || '-'}</div>
+            <div style={{ fontSize: 12, color: '#888' }}>{record.tendonvi || '-'}</div>
+          </div>
+        </Descriptions.Item>
+        <Descriptions.Item label="Kết quả kiểm tra">
+          {getStatusTag(record.ketqua)}
+        </Descriptions.Item>
+        {record.ketqua === KET_QUA_KIEM_KE.LECHVITRI && (
+          <Descriptions.Item label="Vị trí thực tế">
+            <div>
+              <div>{record.tenvitrithucte || '-'}</div>
+              <div style={{ fontSize: 12, color: '#888' }}>{record.tendonvithucte || '-'}</div>
+            </div>
+          </Descriptions.Item>
+        )}
+        {record.hotennguoikiem && (
+          <>
+            <Descriptions.Item label="Người kiểm">
+              {record.hotennguoikiem}
+            </Descriptions.Item>
+            <Descriptions.Item label="Thời gian kiểm">
+              {dayjs(record.thoigiankiem).format('DD/MM/YYYY HH:mm')}
+            </Descriptions.Item>
+          </>
+        )}
+      </Descriptions>
+    )
+
+    return {
+      key: record.chitietkiemkeId,
+      label: header,
+      children: content,
+      style: {
+        marginBottom: 8,
+      }
+    }
+  }
+
   // Tính toán thống kê
   const chuaKiem = (dotKiemKe?.tongTaiSan || 0) - (dotKiemKe?.daKiem || 0)
   const tyLeHoanThanh = dotKiemKe?.tongTaiSan > 0 
@@ -129,163 +267,6 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
     ? Math.round((dotKiemKe?.coMatDungViTri / dotKiemKe?.tongTaiSan) * 100)
     : 0
 
-  // Render mobile card view for table
-  const renderMobileCard = (record, index) => (
-    <Card 
-      key={record.chitietkiemkeId} 
-      size="small" 
-      style={{ marginBottom: 8 }}
-      title={
-        <Space>
-          <span>#{index + 1}</span>
-          <Tag color="blue">{record.mataisan}</Tag>
-        </Space>
-      }
-    >
-      <Space direction="vertical" style={{ width: '100%' }} size="small">
-        <div><strong>Tên:</strong> {record.tentaisan}</div>
-        <div><strong>Loại:</strong> {record.tenloai}</div>
-        <div>
-          <strong>Vị trí:</strong> {record.tenvitri || '-'}
-          {record.tendonvi && <div style={{ fontSize: 12, color: '#888' }}>{record.tendonvi}</div>}
-        </div>
-        <div>
-          <strong>Kết quả:</strong>{' '}
-          {!record.ketqua ? (
-            <Tag icon={<QuestionCircleOutlined />} color="default">Chưa kiểm</Tag>
-          ) : (
-            <Tag icon={{
-              [KET_QUA_KIEM_KE.CO]: <CheckCircleOutlined />,
-              [KET_QUA_KIEM_KE.LECHVITRI]: <WarningOutlined />,
-              [KET_QUA_KIEM_KE.THIEU]: <CloseCircleOutlined />,
-            }[record.ketqua]} color={KET_QUA_KIEM_KE_COLOR[record.ketqua]}>
-              {KET_QUA_KIEM_KE_LABEL[record.ketqua]}
-            </Tag>
-          )}
-        </div>
-        {record.ketqua === KET_QUA_KIEM_KE.LECHVITRI && (
-          <div>
-            <strong>Vị trí thực tế:</strong> {record.tenvitrithucte || '-'}
-            {record.tendonvithucte && <div style={{ fontSize: 12, color: '#888' }}>{record.tendonvithucte}</div>}
-          </div>
-        )}
-        {record.hotennguoikiem && (
-          <div style={{ fontSize: 12, color: '#888' }}>
-            Kiểm bởi: {record.hotennguoikiem} - {dayjs(record.thoigiankiem).format('DD/MM/YYYY HH:mm')}
-          </div>
-        )}
-      </Space>
-    </Card>
-  )
-
-  const columns = [
-    {
-      title: 'STT',
-      key: 'stt',
-      width: 60,
-      render: (_, __, index) => index + 1,
-    },
-    {
-      title: 'Mã tài sản',
-      dataIndex: 'mataisan',
-      key: 'mataisan',
-      width: 130,
-    },
-    {
-      title: 'Tên tài sản',
-      dataIndex: 'tentaisan',
-      key: 'tentaisan',
-      width: 200,
-    },
-    {
-      title: 'Loại',
-      dataIndex: 'tenloai',
-      key: 'tenloai',
-      width: 120,
-    },
-    {
-      title: 'Vị trí đăng ký',
-      key: 'vitridangky',
-      width: 150,
-      render: (_, record) => (
-        <div>
-          <div>{record.tenvitri || '-'}</div>
-          <div style={{ fontSize: 12, color: '#888' }}>{record.tendonvi || '-'}</div>
-        </div>
-      ),
-    },
-    {
-      title: 'Kết quả',
-      dataIndex: 'ketqua',
-      key: 'ketqua',
-      width: 140,
-      render: (ketqua) => {
-        if (!ketqua) {
-          return (
-            <Tag icon={<QuestionCircleOutlined />} color="default">
-              Chưa kiểm
-            </Tag>
-          )
-        }
-        
-        const icon = {
-          [KET_QUA_KIEM_KE.CO]: <CheckCircleOutlined />,
-          [KET_QUA_KIEM_KE.LECHVITRI]: <WarningOutlined />,
-          [KET_QUA_KIEM_KE.THIEU]: <CloseCircleOutlined />,
-        }[ketqua]
-        
-        return (
-          <Tag icon={icon} color={KET_QUA_KIEM_KE_COLOR[ketqua]}>
-            {KET_QUA_KIEM_KE_LABEL[ketqua]}
-          </Tag>
-        )
-      },
-      filters: [
-        { text: 'Chưa kiểm', value: null },
-        { text: KET_QUA_KIEM_KE_LABEL.CO, value: KET_QUA_KIEM_KE.CO },
-        { text: KET_QUA_KIEM_KE_LABEL.LECHVITRI, value: KET_QUA_KIEM_KE.LECHVITRI },
-        { text: KET_QUA_KIEM_KE_LABEL.THIEU, value: KET_QUA_KIEM_KE.THIEU },
-      ],
-      onFilter: (value, record) => {
-        if (value === null) return !record.ketqua
-        return record.ketqua === value
-      },
-    },
-    {
-      title: 'Vị trí thực tế',
-      key: 'vitrithucte',
-      width: 150,
-      render: (_, record) => {
-        if (record.ketqua !== KET_QUA_KIEM_KE.LECHVITRI) return '-'
-        return (
-          <div>
-            <div>{record.tenvitrithucte || '-'}</div>
-            <div style={{ fontSize: 12, color: '#888' }}>{record.tendonvithucte || '-'}</div>
-          </div>
-        )
-      },
-    },
-    {
-      title: 'Người kiểm',
-      dataIndex: 'hotennguoikiem',
-      key: 'hotennguoikiem',
-      width: 130,
-      render: (text) => text || '-',
-    },
-    {
-      title: 'Thời gian kiểm',
-      dataIndex: 'thoigiankiem',
-      key: 'thoigiankiem',
-      width: 140,
-      render: (date) => date ? dayjs(date).format('DD/MM/YYYY HH:mm') : '-',
-    },
-  ]
-
-  // Filter columns for tablet
-  const tabletColumns = columns.filter(col => 
-    !['hotennguoikiem', 'thoigiankiem'].includes(col.key)
-  )
-
   return (
     <Modal
       title={isMobile ? dotKiemKe?.tendot : `Chi tiết: ${dotKiemKe?.tendot}`}
@@ -294,75 +275,179 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
       footer={
         <Space style={{ width: '100%', justifyContent: 'space-between' }}>
           <Button onClick={onClose}>Đóng</Button>
-          {onBatDauKiemKe && (
-            <Button
-              type="primary"
-              icon={<QrcodeOutlined />}
-              onClick={() => {
-                onBatDauKiemKe(dotKiemKe)
-                onClose()
-              }}
-            >
-              Bắt đầu kiểm kê
-            </Button>
-          )}
+          <Button
+            type="primary"
+            icon={<FileWordOutlined />}
+            onClick={handleExportWord}
+            loading={exporting}
+          >
+            {isMobile ? 'In' : 'In báo cáo'}
+          </Button>
         </Space>
       }
-      width={isMobile ? '100%' : isTablet ? '90%' : 1000}
+      width={isMobile ? '95%' : isTablet ? '85%' : 900}
       centered
-      style={isMobile ? { top: 0, maxWidth: '100%', margin: 0, padding: 0 } : undefined}
-      styles={isMobile ? { body: { padding: '12px' } } : undefined}
+      styles={isMobile ? { body: { padding: '12px', maxHeight: 'calc(100vh - 120px)', overflowY: 'auto' } } : undefined}
     >
       <Spin spinning={loading}>
+        {/* Thông tin đợt kiểm kê */}
+        <Card 
+          size="small" 
+          style={{ 
+            marginBottom: isMobile ? 12 : 16,
+            background: '#fff',
+            border: '1px solid #e8e8e8',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.08)'
+          }}
+        >
+          <Descriptions 
+            size="small" 
+            column={isMobile ? 1 : 2} 
+            bordered
+            labelStyle={{ 
+              background: '#fafafa',
+              fontWeight: 500
+            }}
+          >
+            <Descriptions.Item label="Tên đợt kiểm kê" span={isMobile ? 1 : 2}>
+              <strong style={{ fontSize: 15, color: '#1890ff' }}>{dotKiemKe?.tendot}</strong>
+            </Descriptions.Item>
+            <Descriptions.Item label="Đơn vị">
+              {dotKiemKe?.tendonvi}
+            </Descriptions.Item>
+            <Descriptions.Item label="Trạng thái">
+              <Tag 
+                color={dotKiemKe?.trangthai === 'DANGMO' ? 'success' : 'default'}
+                style={{ fontWeight: 500 }}
+              >
+                {dotKiemKe?.trangthai === 'DANGMO' ? '● Đang mở' : '● Đã đóng'}
+              </Tag>
+            </Descriptions.Item>
+            <Descriptions.Item label="Ngày bắt đầu">
+              {dotKiemKe?.ngaybatdau ? dayjs(dotKiemKe.ngaybatdau).format('DD/MM/YYYY') : '-'}
+            </Descriptions.Item>
+            <Descriptions.Item label="Ngày kết thúc">
+              {dotKiemKe?.ngayketthuc ? dayjs(dotKiemKe.ngayketthuc).format('DD/MM/YYYY') : '-'}
+            </Descriptions.Item>
+          </Descriptions>
+        </Card>
+
         {/* Thống kê tổng quan - Responsive Grid */}
         <Row gutter={[8, 8]} style={{ marginBottom: isMobile ? 12 : 24 }}>
           <Col xs={12} sm={12} md={6} lg={6}>
-            <Card size="small">
+            <Card 
+              size="small"
+              style={{ 
+                background: '#fff',
+                border: '1px solid #d9d9d9',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-4px)'
+                e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.12)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)'
+                e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)'
+              }}
+            >
               <Statistic
                 title="Tổng TS"
                 value={dotKiemKe?.tongTaiSan || 0}
                 prefix={<FileTextOutlined />}
-                valueStyle={{ color: '#1890ff', fontSize: isMobile ? 20 : 24 }}
+                valueStyle={{ color: '#1890ff', fontSize: isMobile ? 20 : 24, fontWeight: 600 }}
               />
             </Card>
           </Col>
           <Col xs={12} sm={12} md={6} lg={6}>
-            <Card size="small">
+            <Card 
+              size="small"
+              style={{ 
+                background: '#fff',
+                border: '1px solid #d9d9d9',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-4px)'
+                e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.12)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)'
+                e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)'
+              }}
+            >
               <Statistic
                 title="Đã kiểm"
                 value={dotKiemKe?.daKiem || 0}
-                suffix={`/ ${dotKiemKe?.tongTaiSan || 0}`}
-                valueStyle={{ color: '#52c41a', fontSize: isMobile ? 20 : 24 }}
+                suffix={<span style={{ fontSize: 14, color: '#8c8c8c' }}>/ {dotKiemKe?.tongTaiSan || 0}</span>}
+                valueStyle={{ color: '#52c41a', fontSize: isMobile ? 20 : 24, fontWeight: 600 }}
               />
               <Progress 
                 percent={tyLeHoanThanh} 
                 size="small" 
+                strokeColor="#52c41a"
                 style={{ marginTop: 8 }}
+                showInfo={false}
               />
             </Card>
           </Col>
           <Col xs={12} sm={12} md={6} lg={6}>
-            <Card size="small">
+            <Card 
+              size="small"
+              style={{ 
+                background: '#fff',
+                border: '1px solid #d9d9d9',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-4px)'
+                e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.12)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)'
+                e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)'
+              }}
+            >
               <Statistic
                 title="Chưa kiểm"
                 value={chuaKiem}
-                valueStyle={{ color: '#d9d9d9', fontSize: isMobile ? 20 : 24 }}
+                valueStyle={{ color: '#8c8c8c', fontSize: isMobile ? 20 : 24, fontWeight: 600 }}
               />
             </Card>
           </Col>
           <Col xs={12} sm={12} md={6} lg={6}>
-            <Card size="small">
+            <Card 
+              size="small"
+              style={{ 
+                background: '#fff',
+                border: '1px solid #d9d9d9',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-4px)'
+                e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.12)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)'
+                e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)'
+              }}
+            >
               <Statistic
                 title="Tỷ lệ chính xác"
                 value={tyLeCo}
                 suffix="%"
                 valueStyle={{ 
                   color: tyLeCo >= 95 ? '#52c41a' : tyLeCo >= 80 ? '#faad14' : '#ff4d4f',
-                  fontSize: isMobile ? 20 : 24
+                  fontSize: isMobile ? 20 : 24,
+                  fontWeight: 600
                 }}
               />
               {!isMobile && (
-                <div style={{ fontSize: 12, color: '#888', marginTop: 8 }}>
+                <div style={{ fontSize: 11, color: '#8c8c8c', marginTop: 4 }}>
                   Có đúng vị trí / Tổng số
                 </div>
               )}
@@ -373,40 +458,67 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
         {/* Kết quả chi tiết - Vertical on mobile */}
         <Row gutter={[8, 8]} style={{ marginBottom: isMobile ? 12 : 24 }}>
           <Col xs={24} sm={24} md={8}>
-            <Card size="small">
+            <Card 
+              size="small"
+              style={{ 
+                background: '#f6ffed',
+                border: '1px solid #b7eb8f',
+                borderRadius: 8,
+                transition: 'all 0.3s ease'
+              }}
+              hoverable
+            >
               <Space>
-                <CheckCircleOutlined style={{ fontSize: isMobile ? 18 : 20, color: '#52c41a' }} />
+                <CheckCircleOutlined style={{ fontSize: isMobile ? 24 : 28, color: '#52c41a' }} />
                 <div>
-                  <div style={{ fontSize: isMobile ? 14 : 16, fontWeight: 500 }}>
+                  <div style={{ fontSize: isMobile ? 18 : 22, fontWeight: 600, color: '#52c41a' }}>
                     {dotKiemKe?.coMatDungViTri || 0}
                   </div>
-                  <div style={{ fontSize: 12, color: '#888' }}>Có (đúng vị trí)</div>
+                  <div style={{ fontSize: 12, color: '#389e0d' }}>Có (đúng vị trí)</div>
                 </div>
               </Space>
             </Card>
           </Col>
           <Col xs={12} sm={12} md={8}>
-            <Card size="small">
+            <Card 
+              size="small"
+              style={{ 
+                background: '#fffbe6',
+                border: '1px solid #ffe58f',
+                borderRadius: 8,
+                transition: 'all 0.3s ease'
+              }}
+              hoverable
+            >
               <Space>
-                <WarningOutlined style={{ fontSize: isMobile ? 18 : 20, color: '#faad14' }} />
+                <WarningOutlined style={{ fontSize: isMobile ? 24 : 28, color: '#faad14' }} />
                 <div>
-                  <div style={{ fontSize: isMobile ? 14 : 16, fontWeight: 500 }}>
+                  <div style={{ fontSize: isMobile ? 18 : 22, fontWeight: 600, color: '#faad14' }}>
                     {dotKiemKe?.coMatLechViTri || 0}
                   </div>
-                  <div style={{ fontSize: 12, color: '#888' }}>Lệch vị trí</div>
+                  <div style={{ fontSize: 12, color: '#d48806' }}>Lệch vị trí</div>
                 </div>
               </Space>
             </Card>
           </Col>
           <Col xs={12} sm={12} md={8}>
-            <Card size="small">
+            <Card 
+              size="small"
+              style={{ 
+                background: '#fff1f0',
+                border: '1px solid #ffccc7',
+                borderRadius: 8,
+                transition: 'all 0.3s ease'
+              }}
+              hoverable
+            >
               <Space>
-                <CloseCircleOutlined style={{ fontSize: isMobile ? 18 : 20, color: '#ff4d4f' }} />
+                <CloseCircleOutlined style={{ fontSize: isMobile ? 24 : 28, color: '#ff4d4f' }} />
                 <div>
-                  <div style={{ fontSize: isMobile ? 14 : 16, fontWeight: 500 }}>
+                  <div style={{ fontSize: isMobile ? 18 : 22, fontWeight: 600, color: '#ff4d4f' }}>
                     {dotKiemKe?.thieu || 0}
                   </div>
-                  <div style={{ fontSize: 12, color: '#888' }}>Thiếu</div>
+                  <div style={{ fontSize: 12, color: '#cf1322' }}>Thiếu</div>
                 </div>
               </Space>
             </Card>
@@ -415,53 +527,67 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
 
         {/* Nút quét QR */}
         {dotKiemKe?.trangthai === 'DANGMO' && !isScanning && !scannedTaiSan && (
-          <Card style={{ marginBottom: isMobile ? 12 : 16, textAlign: 'center', background: '#f0f5ff' }}>
+          <Card 
+            style={{ 
+              marginBottom: isMobile ? 12 : 16, 
+              textAlign: 'center', 
+              background: '#e6f7ff',
+              border: '1px solid #91d5ff',
+              borderRadius: 8
+            }}
+          >
             <Button 
               type="primary" 
-              size={isMobile ? 'middle' : 'large'}
+              size="large"
               icon={<QrcodeOutlined />}
               onClick={() => setIsScanning(true)}
               block={isMobile}
+              style={{
+                height: 44,
+                fontSize: 15,
+                fontWeight: 500
+              }}
             >
               Quét QR để kiểm kê
             </Button>
           </Card>
         )}
 
-        {/* QR Scanner - Full viewport on mobile */}
+        {/* QR Scanner - Responsive, không che nav */}
         {isScanning && !scannedTaiSan && (
-          <Card style={{ marginBottom: isMobile ? 12 : 16 }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={isMobile ? { 
-                position: 'fixed', 
-                top: 0, 
-                left: 0, 
-                right: 0, 
-                bottom: 0, 
-                zIndex: 1000, 
-                background: '#000',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center'
-              } : {}}>
+          <Card 
+            style={{ 
+              marginBottom: isMobile ? 12 : 16,
+              background: '#000',
+            }}
+          >
+            <div style={{ 
+              textAlign: 'center',
+              minHeight: isMobile ? '300px' : '400px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}>
+              <div style={{ 
+                width: '100%',
+                maxWidth: '500px',
+                margin: '0 auto',
+              }}>
                 <QrScanner
                   onScan={handleScan}
                   onError={(error) => message.error('Lỗi camera: ' + error)}
                 />
-                <Button 
-                  style={isMobile ? { 
-                    position: 'absolute', 
-                    bottom: 20, 
-                    left: '50%', 
-                    transform: 'translateX(-50%)',
-                    zIndex: 1001
-                  } : { marginTop: 16 }}
-                  onClick={handleCloseScanner}
-                  size={isMobile ? 'large' : 'middle'}
-                >
-                  Đóng camera
-                </Button>
               </div>
+              <Button 
+                style={{ marginTop: 16 }}
+                onClick={handleCloseScanner}
+                size={isMobile ? 'large' : 'middle'}
+                type="primary"
+                danger
+              >
+                Đóng camera
+              </Button>
             </div>
           </Card>
         )}
@@ -470,19 +596,27 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
         {scannedTaiSan && (
           <Card title="Thông tin tài sản" size="small" style={{ marginBottom: isMobile ? 12 : 16 }}>
             <Space direction="vertical" style={{ width: '100%' }} size={isMobile ? 'small' : 'large'}>
-              <Card type="inner" size="small">
-                <Space direction="vertical" style={{ width: '100%' }} size="small">
-                  <div><strong>Mã:</strong> {scannedTaiSan.mataisan}</div>
-                  <div><strong>Tên:</strong> {scannedTaiSan.tentaisan}</div>
-                  <div><strong>Loại:</strong> {scannedTaiSan.tenloai}</div>
-                  <div><strong>Vị trí:</strong> {scannedTaiSan.tenvitri || 'Chưa có'}</div>
-                  <div><strong>Đơn vị:</strong> {scannedTaiSan.tendonvi || 'Chưa có'}</div>
-                </Space>
-              </Card>
+              <Descriptions bordered size="small" column={1}>
+                <Descriptions.Item label="Mã tài sản">
+                  <strong style={{ color: '#1890ff' }}>{scannedTaiSan.mataisan}</strong>
+                </Descriptions.Item>
+                <Descriptions.Item label="Tên tài sản">
+                  {scannedTaiSan.tentaisan}
+                </Descriptions.Item>
+                <Descriptions.Item label="Loại tài sản">
+                  {scannedTaiSan.tenloai}
+                </Descriptions.Item>
+                <Descriptions.Item label="Vị trí đăng ký">
+                  {scannedTaiSan.tenvitri || <span style={{ color: '#ccc' }}>Chưa có</span>}
+                </Descriptions.Item>
+                <Descriptions.Item label="Đơn vị">
+                  {scannedTaiSan.tendonvi || <span style={{ color: '#ccc' }}>Chưa có</span>}
+                </Descriptions.Item>
+              </Descriptions>
 
               <div>
                 <label style={{ marginBottom: 8, display: 'block', fontWeight: 500 }}>
-                  Kết quả: <span style={{ color: 'red' }}>*</span>
+                  Kết quả kiểm tra: <span style={{ color: 'red' }}>*</span>
                 </label>
                 <Radio.Group 
                   value={ketqua} 
@@ -551,26 +685,141 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
           </Card>
         )}
 
-        {/* Bảng chi tiết - Card view on mobile, Table on desktop */}
-        {isMobile ? (
-          <div>
-            {data.map((record, index) => renderMobileCard(record, index))}
+        {/* Bảng chi tiết - Dạng Collapse/Accordion */}
+        <div style={{ marginBottom: 16 }}>
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center',
+            marginBottom: 12,
+            padding: '10px 16px',
+            background: '#fafafa',
+            borderRadius: 6,
+            border: '1px solid #e8e8e8'
+          }}>
+            <strong style={{ fontSize: 14, color: '#262626' }}>
+              Danh sách tài sản ({filteredData.length})
+            </strong>
+            <Select
+              value={filterKetQua}
+              onChange={setFilterKetQua}
+              style={{ width: isMobile ? 150 : 200 }}
+              size="small"
+            >
+              <Select.Option value="ALL">
+                Tất cả ({data.length})
+              </Select.Option>
+              <Select.Option value="CHUAKIEM">
+                <QuestionCircleOutlined /> Chưa kiểm ({data.filter(d => !d.ketqua).length})
+              </Select.Option>
+              <Select.Option value={KET_QUA_KIEM_KE.CO}>
+                <CheckCircleOutlined style={{ color: '#52c41a' }} /> Có ({data.filter(d => d.ketqua === KET_QUA_KIEM_KE.CO).length})
+              </Select.Option>
+              <Select.Option value={KET_QUA_KIEM_KE.LECHVITRI}>
+                <WarningOutlined style={{ color: '#faad14' }} /> Lệch vị trí ({data.filter(d => d.ketqua === KET_QUA_KIEM_KE.LECHVITRI).length})
+              </Select.Option>
+              <Select.Option value={KET_QUA_KIEM_KE.THIEU}>
+                <CloseCircleOutlined style={{ color: '#ff4d4f' }} /> Thiếu ({data.filter(d => d.ketqua === KET_QUA_KIEM_KE.THIEU).length})
+              </Select.Option>
+            </Select>
           </div>
-        ) : (
-          <Table
-            columns={isTablet ? tabletColumns : columns}
-            dataSource={data}
-            rowKey="chitietkiemkeId"
-            pagination={{
-              pageSize: 10,
-              showSizeChanger: !isMobile,
-              showTotal: (total) => `Tổng ${total} tài sản`,
+
+          <Collapse
+            items={filteredData.map((record, index) => renderCollapsePanel(record, index))}
+            expandIcon={({ isActive }) => <DownOutlined rotate={isActive ? 180 : 0} />}
+            style={{ 
+              maxHeight: isMobile ? 'none' : '500px', 
+              overflowY: 'auto',
+              background: '#fff'
             }}
-            scroll={{ x: isTablet ? 900 : 1100 }}
-            size={isTablet ? 'small' : 'middle'}
           />
-        )}
+        </div>
       </Spin>
+
+      {/* Modal chi tiết tài sản */}
+      <Modal
+        title={
+          <Space>
+            <FileTextOutlined />
+            <span>Chi tiết tài sản</span>
+          </Space>
+        }
+        open={isDetailModalOpen}
+        onCancel={() => {
+          setIsDetailModalOpen(false)
+          setSelectedTaiSan(null)
+        }}
+        footer={
+          <Button onClick={() => {
+            setIsDetailModalOpen(false)
+            setSelectedTaiSan(null)
+          }}>
+            Đóng
+          </Button>
+        }
+        width={isMobile ? '95%' : 600}
+        centered
+      >
+        {selectedTaiSan && (
+          <Descriptions bordered size="small" column={1}>
+            <Descriptions.Item label="Mã tài sản">
+              <strong>{selectedTaiSan.mataisan}</strong>
+            </Descriptions.Item>
+            <Descriptions.Item label="Tên tài sản">
+              {selectedTaiSan.tentaisan}
+            </Descriptions.Item>
+            <Descriptions.Item label="Loại tài sản">
+              {selectedTaiSan.tenloai}
+            </Descriptions.Item>
+            <Descriptions.Item label="Vị trí đăng ký">
+              <div>
+                <div>{selectedTaiSan.tenvitri || '-'}</div>
+                <div style={{ fontSize: 12, color: '#888' }}>
+                  {selectedTaiSan.tendonvi || '-'}
+                </div>
+              </div>
+            </Descriptions.Item>
+            <Descriptions.Item label="Kết quả kiểm kê">
+              {!selectedTaiSan.ketqua ? (
+                <Tag icon={<QuestionCircleOutlined />} color="default">
+                  Chưa kiểm
+                </Tag>
+              ) : (
+                <Tag 
+                  icon={{
+                    [KET_QUA_KIEM_KE.CO]: <CheckCircleOutlined />,
+                    [KET_QUA_KIEM_KE.LECHVITRI]: <WarningOutlined />,
+                    [KET_QUA_KIEM_KE.THIEU]: <CloseCircleOutlined />,
+                  }[selectedTaiSan.ketqua]} 
+                  color={KET_QUA_KIEM_KE_COLOR[selectedTaiSan.ketqua]}
+                >
+                  {KET_QUA_KIEM_KE_LABEL[selectedTaiSan.ketqua]}
+                </Tag>
+              )}
+            </Descriptions.Item>
+            {selectedTaiSan.ketqua === KET_QUA_KIEM_KE.LECHVITRI && (
+              <Descriptions.Item label="Vị trí thực tế">
+                <div>
+                  <div>{selectedTaiSan.tenvitrithucte || '-'}</div>
+                  <div style={{ fontSize: 12, color: '#888' }}>
+                    {selectedTaiSan.tendonvithucte || '-'}
+                  </div>
+                </div>
+              </Descriptions.Item>
+            )}
+            {selectedTaiSan.hotennguoikiem && (
+              <>
+                <Descriptions.Item label="Người kiểm">
+                  {selectedTaiSan.hotennguoikiem}
+                </Descriptions.Item>
+                <Descriptions.Item label="Thời gian kiểm">
+                  {dayjs(selectedTaiSan.thoigiankiem).format('DD/MM/YYYY HH:mm:ss')}
+                </Descriptions.Item>
+              </>
+            )}
+          </Descriptions>
+        )}
+      </Modal>
     </Modal>
   )
 }

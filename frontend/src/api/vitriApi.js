@@ -18,6 +18,11 @@ const viTriApi = {
   
   // Xóa vị trí
   delete: (id) => axiosClient.delete(`/vi-tri/${id}`),
+  
+  // Export danh sách tài sản theo vị trí ra Word
+  exportTaiSanToWord: (id) => axiosClient.get(`/vi-tri/${id}/export-word`, {
+    responseType: 'blob'
+  }),
 }
 
 export default viTriApi

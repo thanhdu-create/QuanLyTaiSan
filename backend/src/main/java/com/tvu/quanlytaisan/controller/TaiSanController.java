@@ -64,6 +64,13 @@ public class TaiSanController {
         return ResponseEntity.ok(ApiResponse.success(response));
     }
     
+    @GetMapping("/by-vi-tri/{vitriId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public ResponseEntity<ApiResponse<List<TaiSanResponse>>> getTaiSanByViTri(@PathVariable Integer vitriId) {
+        List<TaiSanResponse> response = taiSanService.getTaiSanByViTri(vitriId);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+    
     @PostMapping
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('PERM_TAISAN')")
     public ResponseEntity<ApiResponse<TaiSanResponse>> createTaiSan(@Valid @RequestBody TaiSanRequest request) {

@@ -29,3 +29,17 @@ body {
 #root {
   width: 100%;
 }
+
+/* Styling cho bảng kiểm kê */
+.row-da-kiem {
+  font-weight: 600;
+}
+
+.row-chua-kiem {
+  opacity: 0.5;
+  font-weight: 400;
+}
+
+.row-chua-kiem:hover {
+  opacity: 0.75;
+}

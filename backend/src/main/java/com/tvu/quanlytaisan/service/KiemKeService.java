@@ -38,11 +38,15 @@ public class KiemKeService {
         if (request.getNgaybatdau() == null) {
             throw new BadRequestException("Ngày bắt đầu không được để trống");
         }
+        if (request.getNgayketthuc() != null && request.getNgayketthuc().isBefore(request.getNgaybatdau())) {
+            throw new BadRequestException("Ngày kết thúc phải sau ngày bắt đầu");
+        }
         
         // Create DotKiemKe
         DotKiemKe dotKiemKe = new DotKiemKe();
         dotKiemKe.setTendot(request.getTendot());
         dotKiemKe.setNgaybatdau(request.getNgaybatdau());
+        dotKiemKe.setNgayketthuc(request.getNgayketthuc());
         dotKiemKe.setTrangthai(TrangThaiDotKiemKe.DANGMO);
         
         // Set donvi if provided
@@ -173,6 +177,7 @@ public class KiemKeService {
                 .donviId(dotKiemKe.getDonvi() != null ? dotKiemKe.getDonvi().getDonviId() : null)
                 .tendonvi(dotKiemKe.getDonvi() != null ? dotKiemKe.getDonvi().getTendonvi() : "Toàn trường")
                 .ngaybatdau(dotKiemKe.getNgaybatdau())
+                .ngayketthuc(dotKiemKe.getNgayketthuc())
                 .trangthai(dotKiemKe.getTrangthai())
                 .tongTaiSan(tongTaiSan)
                 .daKiem(daKiem)

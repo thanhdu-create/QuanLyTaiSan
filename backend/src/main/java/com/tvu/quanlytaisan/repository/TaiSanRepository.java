@@ -43,6 +43,9 @@ public interface TaiSanRepository extends JpaRepository<TaiSan, Long> {
     // Lay tai san theo loai
     @Query("SELECT t FROM TaiSan t WHERE t.daxoa = false AND t.loaitaisan.loaitaisanId = :loaitaisanId")
     List<TaiSan> findByLoaiTaiSan(@Param("loaitaisanId") Integer loaitaisanId);
+    
+    // Lay tai san theo vi tri
+    List<TaiSan> findByVitriVitriIdAndDaxoaFalse(Integer vitriId);
 
     // Danh sach tai san sap xep moi nhat truoc
     List<TaiSan> findByDaxoaFalseOrderByCreatedAtDescTaisanIdDesc();

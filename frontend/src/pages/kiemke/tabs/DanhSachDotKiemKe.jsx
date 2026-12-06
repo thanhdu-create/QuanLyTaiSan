@@ -140,6 +140,7 @@ const DanhSachDotKiemKe = ({ onStartKiemKe }) => {
         tendot: values.tendot,
         donviId: donviId,
         ngaybatdau: values.ngaybatdau.format('YYYY-MM-DD'),
+        ngayketthuc: values.ngayketthuc ? values.ngayketthuc.format('YYYY-MM-DD') : null,
       }
 
       await kiemkeApi.createDotKiemKe(payload)
@@ -209,6 +210,7 @@ const DanhSachDotKiemKe = ({ onStartKiemKe }) => {
           <div style={{ fontWeight: 500, fontSize: 14 }}>{record.tendot}</div>
           <div style={{ fontSize: 12, color: '#888', fontWeight: 'normal' }}>
             {record.tendonvi} • {dayjs(record.ngaybatdau).format('DD/MM/YYYY')}
+            {record.ngayketthuc && ` - ${dayjs(record.ngayketthuc).format('DD/MM/YYYY')}`}
           </div>
         </Space>
       }
@@ -289,6 +291,13 @@ const DanhSachDotKiemKe = ({ onStartKiemKe }) => {
       key: 'ngaybatdau',
       width: 120,
       render: (date) => dayjs(date).format('DD/MM/YYYY'),
+    },
+    {
+      title: 'Ngày kết thúc',
+      dataIndex: 'ngayketthuc',
+      key: 'ngayketthuc',
+      width: 120,
+      render: (date) => date ? dayjs(date).format('DD/MM/YYYY') : '-',
     },
     {
       title: 'Trạng thái',
@@ -434,7 +443,7 @@ const DanhSachDotKiemKe = ({ onStartKiemKe }) => {
       ) : (
         <Table
           columns={isTablet ? columns.filter(col => 
-            ['tendot', 'tendonvi', 'trangthai', 'tiendo', 'action'].includes(col.key)
+            ['tendot', 'tendonvi', 'ngaybatdau', 'trangthai', 'tiendo', 'action'].includes(col.key)
           ) : columns}
           dataSource={data}
           rowKey="dotkiemkeId"
@@ -459,9 +468,9 @@ const DanhSachDotKiemKe = ({ onStartKiemKe }) => {
           setSelectedKhoa(null)
         }}
         footer={null}
-        width={380}
-        style={{ top: 20 }}
-        styles={{ body: { padding: '16px' } }}
+        width={isMobile ? '95%' : 420}
+        centered
+        styles={{ body: { padding: isMobile ? '12px' : '16px', maxHeight: 'calc(100vh - 120px)', overflowY: 'auto' } }}
       >
         <Form
           form={form}
@@ -753,6 +762,32 @@ const DanhSachDotKiemKe = ({ onStartKiemKe }) => {
               format="DD/MM/YYYY" 
               style={{ width: '100%' }}
               placeholder="Chọn ngày bắt đầu"
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="ngayketthuc"
+            label="Ngày kết thúc (tùy chọn)"
+            dependencies={['ngaybatdau']}
+            rules={[
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || !getFieldValue('ngaybatdau')) {
+                    return Promise.resolve()
+                  }
+                  if (value.isBefore(getFieldValue('ngaybatdau'))) {
+                    return Promise.reject(new Error('Ngày kết thúc phải sau ngày bắt đầu'))
+                  }
+                  return Promise.resolve()
+                },
+              }),
+            ]}
+            style={{ marginBottom: 12 }}
+          >
+            <DatePicker 
+              format="DD/MM/YYYY" 
+              style={{ width: '100%' }}
+              placeholder="Chọn ngày kết thúc"
             />
           </Form.Item>
 

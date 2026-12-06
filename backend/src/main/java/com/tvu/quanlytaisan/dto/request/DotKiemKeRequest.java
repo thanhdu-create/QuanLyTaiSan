@@ -12,4 +12,5 @@ public class DotKiemKeRequest {
     private String tendot;
     private Integer donviId;
     private LocalDate ngaybatdau;
+    private LocalDate ngayketthuc;
 }

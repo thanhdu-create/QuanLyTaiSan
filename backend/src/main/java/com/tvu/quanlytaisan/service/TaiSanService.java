@@ -86,6 +86,18 @@ public class TaiSanService {
                 .collect(Collectors.toList());
     }
     
+    @Transactional(readOnly = true)
+    public List<TaiSanResponse> getTaiSanByViTri(Integer vitriId) {
+        // Verify that the location exists
+        viTriRepository.findById(vitriId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy vị trí"));
+        
+        // Get all assets in the location
+        return taiSanRepository.findByVitriVitriIdAndDaxoaFalse(vitriId).stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+    
     @Transactional
     public TaiSanResponse createTaiSan(TaiSanRequest request) {
         // Kiem tra ma tai san da ton tai chua

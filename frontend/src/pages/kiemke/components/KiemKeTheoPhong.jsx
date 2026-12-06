@@ -117,7 +117,7 @@ const KiemKeTheoPhong = ({ dotKiemKe, viTri, onBack }) => {
 
       Modal.info({
         title: `Tài sản chưa kiểm (${danhSachThieu.length})`,
-        width: isMobile ? '100%' : 600,
+        width: isMobile ? '95%' : 480,
         content: (
           <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
             {danhSachThieu.map(ts => (
@@ -158,7 +158,7 @@ const KiemKeTheoPhong = ({ dotKiemKe, viTri, onBack }) => {
 
       Modal.info({
         title: `Tài sản lạc phòng (${danhSachDu.length})`,
-        width: isMobile ? '100%' : 600,
+        width: isMobile ? '95%' : 480,
         content: (
           <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
             {danhSachDu.map(ts => (

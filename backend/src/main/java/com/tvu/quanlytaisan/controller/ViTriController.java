@@ -8,7 +8,10 @@ import com.tvu.quanlytaisan.exception.BadRequestException;
 import com.tvu.quanlytaisan.exception.ResourceNotFoundException;
 import com.tvu.quanlytaisan.repository.DonViRepository;
 import com.tvu.quanlytaisan.repository.ViTriRepository;
+import com.tvu.quanlytaisan.service.ViTriExportService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +26,7 @@ public class ViTriController {
     
     private final ViTriRepository viTriRepository;
     private final DonViRepository donViRepository;
+    private final ViTriExportService viTriExportService;
     
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
@@ -149,5 +153,34 @@ public class ViTriController {
         
         viTriRepository.delete(viTri);
         return ResponseEntity.ok(ApiResponse.success(null));
+    }
+    
+    /**
+     * Export danh sách tài sản theo vị trí ra file Word
+     * GET /vi-tri/{id}/export-word
+     */
+    @GetMapping("/{id}/export-word")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public ResponseEntity<byte[]> exportTaiSanViTriToWord(@PathVariable Integer id) {
+        try {
+            ViTri viTri = viTriRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy vị trí"));
+            
+            byte[] wordFile = viTriExportService.exportTaiSanViTriToWord(id);
+            
+            // Tạo tên file
+            String filename = "DanhSachTaiSan_" + viTri.getTenvitri().replaceAll("[^a-zA-Z0-9]", "_") + ".docx";
+            
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            headers.setContentDispositionFormData("attachment", filename);
+            headers.setContentLength(wordFile.length);
+            
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(wordFile);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
     }
 }

@@ -17,6 +17,7 @@ public class DotKiemKeResponse {
     private Integer donviId;
     private String tendonvi;
     private LocalDate ngaybatdau;
+    private LocalDate ngayketthuc;
     private TrangThaiDotKiemKe trangthai;
     
     // Thống kê

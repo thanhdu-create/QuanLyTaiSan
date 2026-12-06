@@ -10,8 +10,11 @@ import com.tvu.quanlytaisan.exception.ResourceNotFoundException;
 import com.tvu.quanlytaisan.repository.NguoiDungRepository;
 import com.tvu.quanlytaisan.service.KiemKeService;
 import com.tvu.quanlytaisan.service.KiemKeVisualService;
+import com.tvu.quanlytaisan.service.KiemKeExportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -26,6 +29,7 @@ public class KiemKeController {
     
     private final KiemKeService kiemKeService;
     private final KiemKeVisualService kiemKeVisualService;
+    private final KiemKeExportService kiemKeExportService;
     private final NguoiDungRepository nguoiDungRepository;
     
     @PostMapping("/dot-kiem-ke")
@@ -80,6 +84,33 @@ public class KiemKeController {
     public ResponseEntity<ApiResponse<DotKiemKeResponse>> dongDotKiemKe(@PathVariable Long id) {
         DotKiemKeResponse response = kiemKeService.dongDotKiemKe(id);
         return ResponseEntity.ok(ApiResponse.success(response));
+    }
+    
+    /**
+     * Export báo cáo đợt kiểm kê ra file Word
+     * GET /kiem-ke/dot-kiem-ke/{id}/export-word
+     */
+    @GetMapping("/dot-kiem-ke/{id}/export-word")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public ResponseEntity<byte[]> exportDotKiemKeToWord(@PathVariable Long id) {
+        try {
+            DotKiemKeResponse dotKiemKe = kiemKeService.getDotKiemKeById(id);
+            byte[] wordFile = kiemKeExportService.exportDotKiemKeToWord(id);
+            
+            // Tạo tên file
+            String filename = "BaoCaoKiemKe_" + dotKiemKe.getTendot().replaceAll("[^a-zA-Z0-9]", "_") + ".docx";
+            
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            headers.setContentDispositionFormData("attachment", filename);
+            headers.setContentLength(wordFile.length);
+            
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(wordFile);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
     }
     
     // ========== API MỚI CHO KIỂM KÊ TRỰC QUAN ==========

@@ -27,6 +27,9 @@ const taiSanApi = {
   
   // Lay tai san theo don vi
   getByDonVi: (donviId) => axiosClient.get(`/tai-san/by-don-vi/${donviId}`),
+  
+  // Lay tai san theo vi tri
+  getByViTri: (vitriId) => axiosClient.get(`/tai-san/by-vi-tri/${vitriId}`),
 }
 
 export default taiSanApi

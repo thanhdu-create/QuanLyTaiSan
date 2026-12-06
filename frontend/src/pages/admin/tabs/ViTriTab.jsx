@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Table, Button, Modal, Form, Input, Space, message, Select, Dropdown, Grid, Empty, Pagination, Spin, Card } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined } from '@ant-design/icons'
+import { Table, Button, Modal, Form, Input, Space, message, Select, Dropdown, Grid, Empty, Pagination, Spin, Card, Tag } from 'antd'
+import { PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, DownOutlined, InboxOutlined, FileWordOutlined } from '@ant-design/icons'
 import viTriApi from '../../../api/vitriApi'
 import donviApi from '../../../api/donviApi'
+import taisanApi from '../../../api/taisanApi'
 import ModalTitleWithCode from '../../../components/ModalTitleWithCode'
 import { generateAutoCode } from '../../../hooks/useAutoCode'
 import dayjs from 'dayjs'
@@ -13,12 +14,16 @@ const ViTriTab = () => {
   const [loading, setLoading] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingId, setEditingId] = useState(null)
+  const [expandedRowKeys, setExpandedRowKeys] = useState([])
+  const [taiSanByViTri, setTaiSanByViTri] = useState({})
+  const [loadingTaiSan, setLoadingTaiSan] = useState({})
   const [form] = Form.useForm()
 
   const screens = Grid.useBreakpoint()
   // Phone: dưới breakpoint md (768px); tablet/desktop dùng bảng
   const isMobile = screens.md === false
   const [mobilePage, setMobilePage] = useState(1)
+  const [expandedMobileCard, setExpandedMobileCard] = useState(null)
   const MOBILE_PAGE_SIZE = 10
   const mobileTotalPages = Math.max(1, Math.ceil(data.length / MOBILE_PAGE_SIZE))
   const safeMobilePage = Math.min(mobilePage, mobileTotalPages)
@@ -47,6 +52,31 @@ const ViTriTab = () => {
       setDonViList(response.data)
     } catch (error) {
       message.error('Không thể tải danh sách đơn vị')
+    }
+  }
+
+  const fetchTaiSanByViTri = async (vitriId) => {
+    if (taiSanByViTri[vitriId]) {
+      return // Đã load rồi thì không load lại
+    }
+
+    try {
+      setLoadingTaiSan(prev => ({ ...prev, [vitriId]: true }))
+      const response = await taisanApi.getByViTri(vitriId)
+      setTaiSanByViTri(prev => ({ ...prev, [vitriId]: response.data }))
+    } catch (error) {
+      message.error('Không thể tải danh sách tài sản')
+    } finally {
+      setLoadingTaiSan(prev => ({ ...prev, [vitriId]: false }))
+    }
+  }
+
+  const handleExpand = (expanded, record) => {
+    if (expanded) {
+      setExpandedRowKeys([record.vitriId])
+      fetchTaiSanByViTri(record.vitriId)
+    } else {
+      setExpandedRowKeys([])
     }
   }
 
@@ -92,6 +122,13 @@ const ViTriTab = () => {
 
   const actionMenuItems = (record) => [
     {
+      key: 'export',
+      icon: <FileWordOutlined />,
+      label: 'In danh sách tài sản',
+      onClick: () => handleExportWord(record),
+    },
+    { type: 'divider' },
+    {
       key: 'edit',
       icon: <EditOutlined />,
       label: 'Sửa',
@@ -106,6 +143,46 @@ const ViTriTab = () => {
       onClick: () => handleConfirmDelete(record),
     },
   ]
+
+  const handleMobileExpandToggle = (vitriId) => {
+    if (expandedMobileCard === vitriId) {
+      setExpandedMobileCard(null)
+    } else {
+      setExpandedMobileCard(vitriId)
+      fetchTaiSanByViTri(vitriId)
+    }
+  }
+
+  const handleExportWord = async (record) => {
+    try {
+      message.loading({ content: 'Đang xuất báo cáo...', key: 'export' })
+      const response = await viTriApi.exportTaiSanToWord(record.vitriId)
+      
+      // Tạo blob từ response
+      const blob = new Blob([response], { 
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' 
+      })
+      
+      // Tạo URL và download
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `DanhSachTaiSan_${record.tenvitri.replace(/[^a-zA-Z0-9]/g, '_')}.docx`
+      document.body.appendChild(link)
+      link.click()
+      
+      // Cleanup
+      window.URL.revokeObjectURL(url)
+      document.body.removeChild(link)
+      
+      message.success({ content: 'Xuất báo cáo thành công', key: 'export' })
+    } catch (error) {
+      message.error({ 
+        content: 'Không thể xuất báo cáo: ' + (error.response?.data?.message || error.message),
+        key: 'export'
+      })
+    }
+  }
 
   const handleSubmit = async (values) => {
     try {
@@ -159,6 +236,20 @@ const ViTriTab = () => {
       render: (text, record) => record.donvi?.tendonvi || '-',
     },
     {
+      title: 'Số lượng TS',
+      key: 'soluongts',
+      width: 100,
+      align: 'center',
+      render: (_, record) => {
+        const soLuong = taiSanByViTri[record.vitriId]?.length || 0
+        return soLuong > 0 ? (
+          <Tag color="blue">{soLuong}</Tag>
+        ) : (
+          <Tag color="default">0</Tag>
+        )
+      },
+    },
+    {
       title: 'Ngày tạo',
       dataIndex: 'createdAt',
       key: 'createdAt',
@@ -179,6 +270,103 @@ const ViTriTab = () => {
       ),
     },
   ]
+
+  const expandedRowRender = (record) => {
+    const taiSanList = taiSanByViTri[record.vitriId] || []
+    const isLoading = loadingTaiSan[record.vitriId]
+
+    if (isLoading) {
+      return (
+        <div style={{ textAlign: 'center', padding: 20 }}>
+          <Spin tip="Đang tải danh sách tài sản..." />
+        </div>
+      )
+    }
+
+    if (taiSanList.length === 0) {
+      return (
+        <Empty
+          image={<InboxOutlined style={{ fontSize: 48, color: '#d9d9d9' }} />}
+          description="Chưa có tài sản nào trong phòng này"
+          style={{ padding: 20 }}
+        />
+      )
+    }
+
+    const taiSanColumns = [
+      {
+        title: 'STT',
+        key: 'stt',
+        width: 60,
+        align: 'center',
+        render: (_, __, index) => index + 1,
+      },
+      {
+        title: 'Mã tài sản',
+        dataIndex: 'mataisan',
+        key: 'mataisan',
+        width: 120,
+        render: (text) => <strong style={{ color: '#1890ff' }}>{text}</strong>,
+      },
+      {
+        title: 'Tên tài sản',
+        dataIndex: 'tentaisan',
+        key: 'tentaisan',
+        ellipsis: true,
+      },
+      {
+        title: 'Loại tài sản',
+        dataIndex: 'tenloai',
+        key: 'tenloai',
+        width: 150,
+        render: (text) => text || '-',
+      },
+      {
+        title: 'Trạng thái',
+        dataIndex: 'tentrangthai',
+        key: 'tentrangthai',
+        width: 120,
+        render: (tentrangthai) => {
+          if (!tentrangthai) return '-'
+          
+          // Map màu theo tên trạng thái
+          const getColor = (name) => {
+            const lowerName = name.toLowerCase()
+            if (lowerName.includes('tốt') || lowerName.includes('tot')) return 'success'
+            if (lowerName.includes('hỏng') || lowerName.includes('hong')) return 'error'
+            if (lowerName.includes('sửa') || lowerName.includes('sua')) return 'warning'
+            if (lowerName.includes('thanh lý') || lowerName.includes('thanh ly')) return 'default'
+            return 'default'
+          }
+          
+          return <Tag color={getColor(tentrangthai)}>{tentrangthai}</Tag>
+        },
+      },
+      {
+        title: 'Ngày mua',
+        dataIndex: 'ngaymua',
+        key: 'ngaymua',
+        width: 120,
+        render: (date) => date ? dayjs(date).format('DD/MM/YYYY') : '-',
+      },
+    ]
+
+    return (
+      <div style={{ background: '#fafafa', padding: 16, borderRadius: 8 }}>
+        <div style={{ marginBottom: 12, fontSize: 14, fontWeight: 500, color: '#262626' }}>
+          📦 Danh sách tài sản trong phòng ({taiSanList.length})
+        </div>
+        <Table
+          columns={taiSanColumns}
+          dataSource={taiSanList}
+          rowKey="taisanId"
+          pagination={false}
+          size="small"
+          scroll={{ x: 'max-content' }}
+        />
+      </div>
+    )
+  }
 
   return (
     <>
@@ -202,28 +390,91 @@ const ViTriTab = () => {
           ) : mobileData.length === 0 ? (
             <Empty description="Chưa có vị trí nào" />
           ) : (
-            mobileData.map((record) => (
-              <Card
-                key={record.vitriId}
-                size="small"
-                style={{ marginBottom: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}
-                styles={{ body: { padding: 12 } }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-                  <div style={{ fontSize: 15, fontWeight: 600 }}>
-                    {record.tenvitri}
+            mobileData.map((record) => {
+              const taiSanList = taiSanByViTri[record.vitriId] || []
+              const isExpanded = expandedMobileCard === record.vitriId
+              const isLoadingTS = loadingTaiSan[record.vitriId]
+
+              return (
+                <Card
+                  key={record.vitriId}
+                  size="small"
+                  style={{ marginBottom: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}
+                  styles={{ body: { padding: 12 } }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+                    <div style={{ fontSize: 15, fontWeight: 600 }}>
+                      {record.tenvitri}
+                    </div>
+                    <Dropdown menu={{ items: actionMenuItems(record) }} trigger={['click']} placement="bottomRight">
+                      <Button type="text" size="small" icon={<EllipsisOutlined />} />
+                    </Dropdown>
                   </div>
-                  <Dropdown menu={{ items: actionMenuItems(record) }} trigger={['click']} placement="bottomRight">
-                    <Button type="text" size="small" icon={<EllipsisOutlined />} />
-                  </Dropdown>
-                </div>
-                <div style={{ marginTop: 8, fontSize: 13, color: '#595959', display: 'grid', gap: 4 }}>
-                  <div><span style={{ color: '#8c8c8c' }}>Mã:</span> {record.mavitri}</div>
-                  <div><span style={{ color: '#8c8c8c' }}>Đơn vị:</span> {record.donvi?.tendonvi || '-'}</div>
-                  <div><span style={{ color: '#8c8c8c' }}>Ngày tạo:</span> {record.createdAt ? dayjs(record.createdAt).format('DD/MM/YYYY HH:mm') : '-'}</div>
-                </div>
-              </Card>
-            ))
+                  <div style={{ marginTop: 8, fontSize: 13, color: '#595959', display: 'grid', gap: 4 }}>
+                    <div><span style={{ color: '#8c8c8c' }}>Mã:</span> {record.mavitri}</div>
+                    <div><span style={{ color: '#8c8c8c' }}>Đơn vị:</span> {record.donvi?.tendonvi || '-'}</div>
+                    <div><span style={{ color: '#8c8c8c' }}>Ngày tạo:</span> {record.createdAt ? dayjs(record.createdAt).format('DD/MM/YYYY HH:mm') : '-'}</div>
+                  </div>
+                  
+                  <Button
+                    type="link"
+                    size="small"
+                    icon={<DownOutlined rotate={isExpanded ? 180 : 0} />}
+                    onClick={() => handleMobileExpandToggle(record.vitriId)}
+                    style={{ marginTop: 8, padding: 0, transition: 'all 0.3s' }}
+                  >
+                    {isExpanded ? 'Ẩn' : 'Xem'} danh sách tài sản
+                  </Button>
+
+                  {isExpanded && (
+                    <div style={{ marginTop: 12, padding: 12, background: '#fafafa', borderRadius: 6 }}>
+                      {isLoadingTS ? (
+                        <div style={{ textAlign: 'center', padding: 16 }}>
+                          <Spin size="small" />
+                        </div>
+                      ) : taiSanList.length === 0 ? (
+                        <Empty
+                          image={Empty.PRESENTED_IMAGE_SIMPLE}
+                          description="Chưa có tài sản"
+                          style={{ margin: '16px 0' }}
+                        />
+                      ) : (
+                        <>
+                          <div style={{ marginBottom: 8, fontSize: 13, fontWeight: 500, color: '#262626' }}>
+                            📦 Có {taiSanList.length} tài sản
+                          </div>
+                          {taiSanList.map((ts, idx) => (
+                            <div
+                              key={ts.taisanId}
+                              style={{
+                                padding: 8,
+                                marginBottom: 8,
+                                background: '#fff',
+                                borderRadius: 4,
+                                border: '1px solid #e8e8e8',
+                              }}
+                            >
+                              <div style={{ fontSize: 13, fontWeight: 500, color: '#1890ff', marginBottom: 4 }}>
+                                {idx + 1}. {ts.mataisan}
+                              </div>
+                              <div style={{ fontSize: 12, color: '#595959' }}>{ts.tentaisan}</div>
+                              <div style={{ fontSize: 12, color: '#8c8c8c', marginTop: 4 }}>
+                                Loại: {ts.tenloai || '-'}
+                              </div>
+                              {ts.tentrangthai && (
+                                <div style={{ fontSize: 12, marginTop: 4 }}>
+                                  Trạng thái: {ts.tentrangthai}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </>
+                      )}
+                    </div>
+                  )}
+                </Card>
+              )
+            })
           )}
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}>
@@ -248,6 +499,20 @@ const ViTriTab = () => {
             pageSize: 10,
             showSizeChanger: true,
             showTotal: (total) => `Tổng ${total} vị trí`,
+          }}
+          expandable={{
+            expandedRowRender,
+            expandedRowKeys,
+            onExpand: handleExpand,
+            expandIcon: ({ expanded, onExpand, record }) => (
+              <Button
+                type="text"
+                size="small"
+                icon={<DownOutlined rotate={expanded ? 180 : 0} />}
+                onClick={(e) => onExpand(record, e)}
+                style={{ transition: 'all 0.3s' }}
+              />
+            ),
           }}
         />
       )}

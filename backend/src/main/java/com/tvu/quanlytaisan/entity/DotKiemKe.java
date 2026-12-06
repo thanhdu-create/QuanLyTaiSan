@@ -32,6 +32,9 @@ public class DotKiemKe extends BaseEntity {
     @Column(name = "ngaybatdau", nullable = false)
     private LocalDate ngaybatdau;
     
+    @Column(name = "ngayketthuc")
+    private LocalDate ngayketthuc;
+    
     @Enumerated(EnumType.STRING)
     @Column(name = "trangthai", nullable = false)
     private TrangThaiDotKiemKe trangthai = TrangThaiDotKiemKe.DANGMO;

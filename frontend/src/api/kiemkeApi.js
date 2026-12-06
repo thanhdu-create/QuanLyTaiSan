@@ -80,6 +80,17 @@ const kiemkeApi = {
   chuyenTaiSanVePhong: (dotkiemkeId, taisanId, vitriMoiId) => {
     return axiosClient.put(`/kiem-ke/${dotkiemkeId}/tai-san/${taisanId}/chuyen-phong?vitriMoiId=${vitriMoiId}`)
   },
+
+  /**
+   * Export báo cáo đợt kiểm kê ra file Word
+   * @param {number} id - ID đợt kiểm kê
+   * @returns {Promise} File Word
+   */
+  exportDotKiemKeToWord: (id) => {
+    return axiosClient.get(`/kiem-ke/dot-kiem-ke/${id}/export-word`, {
+      responseType: 'blob'
+    })
+  },
 }
 
 export default kiemkeApi

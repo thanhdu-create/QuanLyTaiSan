@@ -182,32 +182,33 @@ const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
                 </Button>
               </>
             ) : (
-              <div style={isMobile ? {
-                position: 'fixed',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
+              <div style={{ 
                 backgroundColor: '#000',
-                zIndex: 1000,
+                padding: isMobile ? '20px 10px' : '20px',
+                borderRadius: '8px',
                 display: 'flex',
                 flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center'
-              } : {}}>
-                <QrScanner
-                  onScan={handleScan}
-                  onError={(error) => message.error('Lỗi camera: ' + error)}
-                />
+                alignItems: 'center',
+                minHeight: isMobile ? '400px' : '500px',
+                justifyContent: 'center'
+              }}>
+                <div style={{ width: '100%', maxWidth: '500px', margin: '0 auto' }}>
+                  <QrScanner
+                    onScan={handleScan}
+                    onError={(error) => message.error('Lỗi camera: ' + error)}
+                  />
+                </div>
                 <Button 
+                  type="primary"
+                  danger
                   size={isMobile ? 'large' : 'middle'}
                   style={isMobile ? { 
-                    marginTop: 16, 
+                    marginTop: 20, 
                     width: '90%', 
                     maxWidth: 300,
                     height: 48,
                     fontSize: 16
-                  } : { marginTop: 16 }}
+                  } : { marginTop: 20 }}
                   onClick={() => setIsScanning(false)}
                 >
                   Dừng quét
