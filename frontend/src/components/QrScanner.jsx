@@ -114,19 +114,43 @@ const QrScanner = ({ onScan, onError, onScanSuccess, onScanError }) => {
         (decodedText) => {
           addDebugLog(`QR Code phát hiện: ${decodedText}`)
           
-          // Lấy taisan_id từ URL: https://domain.com/assets/{taisan_id}
-          const match = decodedText.match(/\/assets\/(\d+)/)
-          if (match && match[1]) {
-            if (handleScanSuccess) {
-              // Dừng scanner trước khi chuyển trang
-              addDebugLog(`Chuyển đến tài sản ID: ${match[1]}`)
-              stopScanner()
-              handleScanSuccess(match[1])
+          if (handleScanSuccess) {
+            // Làm sạch mã QR trước khi trả về
+            let cleanedCode = decodedText.trim()
+            
+            // Kiểm tra các format khác nhau:
+            
+            // 1. Format URL: https://domain.com/assets/{id} hoặc https://domain.com/assets/{mataisan}
+            const urlMatch = cleanedCode.match(/\/assets\/([^\/\s\?#]+)/)
+            if (urlMatch && urlMatch[1]) {
+              cleanedCode = urlMatch[1]
+              addDebugLog(`Phát hiện URL format, extract: ${cleanedCode}`)
             }
-          } else {
-            message.warning('Mã QR không hợp lệ. Vui lòng quét mã QR của tài sản.')
-            addDebugLog(`QR không hợp lệ: ${decodedText}`)
-            if (handleScanError) handleScanError('Invalid QR format')
+            
+            // 2. Format JSON: {"mataisan":"TS001","type":"asset"}
+            else if (cleanedCode.startsWith('{')) {
+              try {
+                const json = JSON.parse(cleanedCode)
+                if (json.mataisan) {
+                  cleanedCode = json.mataisan
+                  addDebugLog(`Phát hiện JSON format, extract mataisan: ${cleanedCode}`)
+                } else if (json.id) {
+                  cleanedCode = json.id
+                  addDebugLog(`Phát hiện JSON format, extract id: ${cleanedCode}`)
+                }
+              } catch (e) {
+                addDebugLog(`JSON parse lỗi, giữ nguyên: ${cleanedCode}`)
+              }
+            }
+            
+            // 3. Format thuần: TS001 hoặc 123
+            // Giữ nguyên, chỉ cần trim
+            
+            addDebugLog(`Mã sau khi xử lý: ${cleanedCode}`)
+            
+            // Dừng scanner trước khi callback
+            stopScanner()
+            handleScanSuccess(cleanedCode)
           }
         },
         (errorMessage) => {

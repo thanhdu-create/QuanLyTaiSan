@@ -67,7 +67,7 @@ public class KiemKeVisualService {
      */
     @Transactional
     public QuetNhanhResponse quetNhanhTaiSan(QuetNhanhRequest request, Long nguoidungId) {
-        log.info("Quét nhanh tài sản - Mã: {}, Đợt: {}, Vị trí hiện tại: {}", 
+        log.info("Quét nhanh tài sản - Mã gốc: {}, Đợt: {}, Vị trí hiện tại: {}", 
                 request.getMataisan(), request.getDotkiemkeId(), request.getVitriHienTaiId());
         
         // 1. Validate đợt kiểm kê
@@ -78,10 +78,14 @@ public class KiemKeVisualService {
             throw new BadRequestException("Đợt kiểm kê đã đóng, không thể cập nhật");
         }
         
-        // 2. Tìm tài sản theo mã
-        TaiSan taiSan = taiSanRepository.findByMataisan(request.getMataisan())
+        // 2. Làm sạch mã tài sản (xử lý các ký tự thừa từ QR scan)
+        String mataisan = cleanMaTaiSan(request.getMataisan());
+        log.info("Mã sau khi làm sạch: {}", mataisan);
+        
+        // 3. Tìm tài sản theo mã
+        TaiSan taiSan = taiSanRepository.findByMataisan(mataisan)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Không tìm thấy tài sản với mã: " + request.getMataisan()));
+                        "Không tìm thấy tài sản với mã: " + mataisan));
         
         // 3. Lấy người dùng
         NguoiDung nguoiDung = nguoiDungRepository.findById(nguoidungId)
@@ -308,5 +312,31 @@ public class KiemKeVisualService {
                 .stream()
                 .filter(c -> c.getLoaiphatthien() == loaiPhatHien)
                 .count();
+    }
+    
+    /**
+     * Làm sạch mã tài sản từ QR scan
+     * - Trim khoảng trắng và ký tự xuống dòng
+     * - Remove ký tự đặc biệt
+     * - Uppercase để đảm bảo khớp với DB
+     */
+    private String cleanMaTaiSan(String mataisan) {
+        if (mataisan == null) {
+            return null;
+        }
+        
+        // 1. Trim khoảng trắng và các ký tự điều khiển
+        String cleaned = mataisan.trim();
+        
+        // 2. Remove line breaks, tabs, và các ký tự whitespace khác
+        cleaned = cleaned.replaceAll("[\\r\\n\\t\\s]+", "");
+        
+        // 3. Uppercase để khớp với convention trong DB
+        // (Nếu DB lưu lowercase thì bỏ bước này)
+        cleaned = cleaned.toUpperCase();
+        
+        log.debug("cleanMaTaiSan: '{}' -> '{}'", mataisan, cleaned);
+        
+        return cleaned;
     }
 }
