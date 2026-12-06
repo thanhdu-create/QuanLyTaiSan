@@ -202,9 +202,8 @@ const KiemKeTrucQuan = () => {
         {danhSachDot.length === 0 ? (
           <Empty description="Không có đợt kiểm kê nào đang mở" />
         ) : (
-          <List
-            dataSource={danhSachDot}
-            renderItem={(dot) => {
+          <div>
+            {danhSachDot.map((dot) => {
               const tyLeHoanThanh = dot.tongTaiSan > 0
                 ? Math.round((dot.daKiem / dot.tongTaiSan) * 100)
                 : 0
@@ -229,25 +228,14 @@ const KiemKeTrucQuan = () => {
                   }}
                 >
                   <Collapse
-                    ghost
-                    expandIcon={({ isActive }) => (
-                      <DownOutlined 
-                        rotate={isActive ? 180 : 0} 
-                        style={{ fontSize: '12px', color: '#1890ff' }}
-                      />
-                    )}
+                    bordered={false}
+                    expandIconPosition="end"
+                    style={{ backgroundColor: 'transparent' }}
                   >
                     <Panel
                       key={dot.dotkiemkeId}
                       header={
-                        <div 
-                          onClick={(e) => {
-                            // Chỉ mở collapse khi click vào icon, không phải header
-                            e.stopPropagation()
-                            handleChonDot(dot)
-                          }}
-                          style={{ cursor: 'pointer' }}
-                        >
+                        <div style={{ cursor: 'default' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
                             <span style={{ fontSize: '16px', fontWeight: 600 }}>
                               {dot.tendot}
@@ -384,8 +372,8 @@ const KiemKeTrucQuan = () => {
                   </Collapse>
                 </div>
               )
-            }}
-          />
+            })}
+          </div>
         )}
       </Spin>
     </Card>
