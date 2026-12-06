@@ -308,8 +308,9 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
           )}
         </Space>
       }
-      width={isMobile ? '100%' : isTablet ? '95%' : 1400}
-      style={isMobile ? { top: 0, maxWidth: '100%', margin: 0, padding: 0 } : { top: 20 }}
+      width={isMobile ? '100%' : isTablet ? '90%' : 1000}
+      centered
+      style={isMobile ? { top: 0, maxWidth: '100%', margin: 0, padding: 0 } : undefined}
       styles={isMobile ? { body: { padding: '12px' } } : undefined}
     >
       <Spin spinning={loading}>
