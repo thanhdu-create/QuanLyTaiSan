@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Card, Button, List, Tag, message, Spin, Empty, Grid, Progress } from 'antd'
-import { ArrowLeftOutlined, QrcodeOutlined, CheckCircleOutlined } from '@ant-design/icons'
+import { Card, Button, List, Tag, message, Spin, Empty, Grid, Progress, Collapse } from 'antd'
+import { ArrowLeftOutlined, QrcodeOutlined, CheckCircleOutlined, DownOutlined } from '@ant-design/icons'
 import kiemkeApi from '../../../api/kiemkeApi'
 import viTriApi from '../../../api/vitriApi'
 import KiemKeTheoPhong from '../components/KiemKeTheoPhong'
@@ -8,6 +8,7 @@ import { TRANG_THAI_DOT_KIEM_KE, TRANG_THAI_DOT_KIEM_KE_LABEL } from '../../../u
 import dayjs from 'dayjs'
 
 const { useBreakpoint } = Grid
+const { Panel } = Collapse
 
 /**
  * Tab kiểm kê trực quan
@@ -203,57 +204,187 @@ const KiemKeTrucQuan = () => {
         ) : (
           <List
             dataSource={danhSachDot}
-            renderItem={(dot) => (
-              <List.Item
-                key={dot.dotkiemkeId}
-                style={{
-                  cursor: 'pointer',
-                  padding: '16px',
-                  border: '1px solid #f0f0f0',
-                  borderRadius: '8px',
-                  marginBottom: '12px',
-                  transition: 'all 0.3s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = '#1890ff'
-                  e.currentTarget.style.boxShadow = '0 2px 8px rgba(24,144,255,0.2)'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = '#f0f0f0'
-                  e.currentTarget.style.boxShadow = 'none'
-                }}
-                onClick={() => handleChonDot(dot)}
-              >
-                <List.Item.Meta
-                  title={
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <span style={{ fontSize: '16px', fontWeight: 600 }}>
-                        {dot.tendot}
-                      </span>
-                      <Tag color="green">
-                        {TRANG_THAI_DOT_KIEM_KE_LABEL[dot.trangthai]}
-                      </Tag>
-                    </div>
-                  }
-                  description={
-                    <div>
-                      <div style={{ fontSize: '13px', color: '#595959', marginBottom: '8px' }}>
-                        {dot.tendonvi} • Bắt đầu: {dayjs(dot.ngaybatdau).format('DD/MM/YYYY')}
-                      </div>
-                      <Progress
-                        percent={
-                          dot.tongTaiSan > 0
-                            ? Math.round((dot.daKiem / dot.tongTaiSan) * 100)
-                            : 0
-                        }
-                        size="small"
-                        format={() => `${dot.daKiem}/${dot.tongTaiSan}`}
+            renderItem={(dot) => {
+              const tyLeHoanThanh = dot.tongTaiSan > 0
+                ? Math.round((dot.daKiem / dot.tongTaiSan) * 100)
+                : 0
+
+              return (
+                <div
+                  key={dot.dotkiemkeId}
+                  style={{
+                    border: '1px solid #f0f0f0',
+                    borderRadius: '8px',
+                    marginBottom: '12px',
+                    overflow: 'hidden',
+                    transition: 'all 0.3s',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = '#1890ff'
+                    e.currentTarget.style.boxShadow = '0 2px 8px rgba(24,144,255,0.2)'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = '#f0f0f0'
+                    e.currentTarget.style.boxShadow = 'none'
+                  }}
+                >
+                  <Collapse
+                    ghost
+                    expandIcon={({ isActive }) => (
+                      <DownOutlined 
+                        rotate={isActive ? 180 : 0} 
+                        style={{ fontSize: '12px', color: '#1890ff' }}
                       />
-                    </div>
-                  }
-                />
-              </List.Item>
-            )}
+                    )}
+                  >
+                    <Panel
+                      key={dot.dotkiemkeId}
+                      header={
+                        <div 
+                          onClick={(e) => {
+                            // Chỉ mở collapse khi click vào icon, không phải header
+                            e.stopPropagation()
+                            handleChonDot(dot)
+                          }}
+                          style={{ cursor: 'pointer' }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                            <span style={{ fontSize: '16px', fontWeight: 600 }}>
+                              {dot.tendot}
+                            </span>
+                            <Tag color="green">
+                              {TRANG_THAI_DOT_KIEM_KE_LABEL[dot.trangthai]}
+                            </Tag>
+                          </div>
+                          <div style={{ fontSize: '13px', color: '#595959', marginBottom: '8px' }}>
+                            {dot.tendonvi} • Bắt đầu: {dayjs(dot.ngaybatdau).format('DD/MM/YYYY')}
+                          </div>
+                          <Progress
+                            percent={tyLeHoanThanh}
+                            size="small"
+                            format={() => `${dot.daKiem}/${dot.tongTaiSan}`}
+                          />
+                        </div>
+                      }
+                    >
+                      <div style={{ 
+                        padding: '16px', 
+                        backgroundColor: '#fafafa',
+                        borderRadius: '4px',
+                        marginTop: '8px'
+                      }}>
+                        <div style={{ 
+                          display: 'grid', 
+                          gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, 1fr)', 
+                          gap: '12px',
+                          marginBottom: '16px'
+                        }}>
+                          <div>
+                            <div style={{ fontSize: '12px', color: '#8c8c8c', marginBottom: '4px' }}>
+                              Mã đợt
+                            </div>
+                            <div style={{ fontWeight: 500 }}>
+                              {dot.dotkiemkeId}
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <div style={{ fontSize: '12px', color: '#8c8c8c', marginBottom: '4px' }}>
+                              Đơn vị
+                            </div>
+                            <div style={{ fontWeight: 500 }}>
+                              {dot.tendonvi}
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <div style={{ fontSize: '12px', color: '#8c8c8c', marginBottom: '4px' }}>
+                              Ngày bắt đầu
+                            </div>
+                            <div style={{ fontWeight: 500 }}>
+                              {dayjs(dot.ngaybatdau).format('DD/MM/YYYY HH:mm')}
+                            </div>
+                          </div>
+                          
+                          {dot.ngayketthuc && (
+                            <div>
+                              <div style={{ fontSize: '12px', color: '#8c8c8c', marginBottom: '4px' }}>
+                                Ngày kết thúc
+                              </div>
+                              <div style={{ fontWeight: 500 }}>
+                                {dayjs(dot.ngayketthuc).format('DD/MM/YYYY HH:mm')}
+                              </div>
+                            </div>
+                          )}
+                          
+                          <div>
+                            <div style={{ fontSize: '12px', color: '#8c8c8c', marginBottom: '4px' }}>
+                              Tổng tài sản
+                            </div>
+                            <div style={{ fontWeight: 500, fontSize: '18px', color: '#1890ff' }}>
+                              {dot.tongTaiSan}
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <div style={{ fontSize: '12px', color: '#8c8c8c', marginBottom: '4px' }}>
+                              Đã kiểm
+                            </div>
+                            <div style={{ fontWeight: 500, fontSize: '18px', color: '#52c41a' }}>
+                              {dot.daKiem}
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <div style={{ fontSize: '12px', color: '#8c8c8c', marginBottom: '4px' }}>
+                              Chưa kiểm
+                            </div>
+                            <div style={{ fontWeight: 500, fontSize: '18px', color: '#faad14' }}>
+                              {dot.tongTaiSan - dot.daKiem}
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <div style={{ fontSize: '12px', color: '#8c8c8c', marginBottom: '4px' }}>
+                              Tiến độ
+                            </div>
+                            <div style={{ fontWeight: 500, fontSize: '18px' }}>
+                              {tyLeHoanThanh}%
+                            </div>
+                          </div>
+                        </div>
+
+                        {dot.ghichu && (
+                          <div>
+                            <div style={{ fontSize: '12px', color: '#8c8c8c', marginBottom: '4px' }}>
+                              Ghi chú
+                            </div>
+                            <div style={{ 
+                              padding: '8px', 
+                              backgroundColor: '#fff', 
+                              borderRadius: '4px',
+                              fontSize: '13px'
+                            }}>
+                              {dot.ghichu}
+                            </div>
+                          </div>
+                        )}
+
+                        <Button
+                          type="primary"
+                          block
+                          size="large"
+                          style={{ marginTop: '16px' }}
+                          onClick={() => handleChonDot(dot)}
+                        >
+                          Bắt đầu kiểm kê
+                        </Button>
+                      </div>
+                    </Panel>
+                  </Collapse>
+                </div>
+              )
+            }}
           />
         )}
       </Spin>
