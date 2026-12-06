@@ -11,7 +11,9 @@ const { useBreakpoint } = Grid
 
 /**
  * Tab kiểm kê trực quan
- * Flow: Chọn đợt → Chọn phòng → Kiểm kê
+ * Flow thông minh:
+ * - Nếu đợt kiểm kê theo VỊ TRÍ cụ thể → Vào thẳng màn hình kiểm kê
+ * - Nếu đợt kiểm kê theo KHOA/TRƯỜNG → Chọn phòng trước
  */
 const KiemKeTrucQuan = () => {
   const [loading, setLoading] = useState(false)
@@ -33,7 +35,7 @@ const KiemKeTrucQuan = () => {
 
   useEffect(() => {
     if (selectedDot) {
-      fetchDanhSachPhong()
+      checkDotKiemKeType()
     }
   }, [selectedDot])
 
@@ -50,30 +52,81 @@ const KiemKeTrucQuan = () => {
     }
   }
 
+  /**
+   * Kiểm tra loại đợt kiểm kê:
+   * - Nếu có vitriId (kiểm kê theo vị trí cụ thể) → Vào thẳng màn hình kiểm kê
+   * - Nếu không → Hiển thị danh sách phòng để chọn
+   */
+  const checkDotKiemKeType = async () => {
+    try {
+      setLoading(true)
+      
+      // Lấy chi tiết đợt kiểm kê để xem có vitriId không
+      const detailResponse = await kiemkeApi.getChiTietKiemKe(selectedDot.dotkiemkeId)
+      const chiTietList = detailResponse.data || []
+      
+      if (chiTietList.length > 0) {
+        // Lấy vitriId từ tài sản đầu tiên
+        const firstItem = chiTietList[0]
+        const vitriId = firstItem.vitriId
+        
+        // Kiểm tra xem tất cả tài sản có cùng vitriId không
+        const allSameVitri = chiTietList.every(item => item.vitriId === vitriId)
+        
+        if (allSameVitri && vitriId) {
+          // Đợt kiểm kê theo VỊ TRÍ cụ thể → Vào thẳng màn hình kiểm kê
+          const viTriResponse = await viTriApi.getById(vitriId)
+          setSelectedPhong(viTriResponse.data)
+          setStep('kiem-ke')
+          message.success('Đang vào kiểm kê ' + viTriResponse.data.tenvitri)
+        } else {
+          // Đợt kiểm kê theo KHOA/TRƯỜNG → Hiển thị danh sách phòng
+          fetchDanhSachPhong()
+        }
+      } else {
+        // Chưa có tài sản nào → Hiển thị danh sách phòng
+        fetchDanhSachPhong()
+      }
+    } catch (error) {
+      console.error('Lỗi khi kiểm tra loại đợt:', error)
+      // Fallback: Hiển thị danh sách phòng
+      fetchDanhSachPhong()
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const fetchDanhSachPhong = async () => {
     try {
       setLoading(true)
+      setStep('chon-phong')
+      
+      // Lấy danh sách tất cả các phòng
       const response = await viTriApi.getAll()
-      const phongs = response.data || []
+      let phongs = response.data || []
+      
+      // Nếu đợt kiểm kê có donviId, chỉ hiển thị phòng thuộc đơn vị đó
+      if (selectedDot.donviId) {
+        phongs = phongs.filter(phong => phong.donvi?.donviId === selectedDot.donviId)
+      }
+      
       setDanhSachPhong(phongs)
       
       // Lấy thống kê cho từng phòng
-      if (selectedDot) {
-        const thongKeMap = {}
-        for (const phong of phongs) {
-          try {
-            const thongKeRes = await kiemkeApi.getThongKePhong(
-              selectedDot.dotkiemkeId,
-              phong.vitriId
-            )
-            thongKeMap[phong.vitriId] = thongKeRes.data
-          } catch (err) {
-            // Phòng không có tài sản
-            thongKeMap[phong.vitriId] = null
-          }
+      const thongKeMap = {}
+      for (const phong of phongs) {
+        try {
+          const thongKeRes = await kiemkeApi.getThongKePhong(
+            selectedDot.dotkiemkeId,
+            phong.vitriId
+          )
+          thongKeMap[phong.vitriId] = thongKeRes.data
+        } catch (err) {
+          // Phòng không có tài sản
+          thongKeMap[phong.vitriId] = null
         }
-        setThongKePhong(thongKeMap)
       }
+      setThongKePhong(thongKeMap)
     } catch (error) {
       message.error('Không thể tải danh sách phòng')
     } finally {
@@ -83,7 +136,7 @@ const KiemKeTrucQuan = () => {
 
   const handleChonDot = (dot) => {
     setSelectedDot(dot)
-    setStep('chon-phong')
+    // Logic kiểm tra sẽ được gọi trong useEffect
   }
 
   const handleChonPhong = (phong) => {
@@ -93,10 +146,20 @@ const KiemKeTrucQuan = () => {
 
   const handleBack = () => {
     if (step === 'kiem-ke') {
-      setStep('chon-phong')
-      setSelectedPhong(null)
-      // Refresh thống kê phòng
-      fetchDanhSachPhong()
+      // Kiểm tra xem có phải đợt kiểm kê theo vị trí cụ thể không
+      // Nếu có thì quay về chọn đợt, nếu không thì quay về chọn phòng
+      const shouldBackToDot = selectedDot && danhSachPhong.length === 0
+      
+      if (shouldBackToDot) {
+        setStep('chon-dot')
+        setSelectedDot(null)
+        setSelectedPhong(null)
+      } else {
+        setStep('chon-phong')
+        setSelectedPhong(null)
+        // Refresh thống kê phòng
+        fetchDanhSachPhong()
+      }
     } else if (step === 'chon-phong') {
       setStep('chon-dot')
       setSelectedDot(null)
