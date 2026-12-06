@@ -228,7 +228,7 @@ const TaiSanKiemKeItem = ({ taiSan, onClick }) => {
                 </div>
                 <div style={{ fontWeight: 500 }}>
                   {loaisohuu === 'DONVI' ? (
-                    <Tag color="blue">Đơn vị</Tag>
+                    <Tag color="blue">Trường/Tổ chức</Tag>
                   ) : loaisohuu === 'CANHAN' ? (
                     <Tag color="green">Cá nhân</Tag>
                   ) : '-'}
