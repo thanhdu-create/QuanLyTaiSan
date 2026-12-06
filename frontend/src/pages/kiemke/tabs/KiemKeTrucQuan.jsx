@@ -44,7 +44,33 @@ const KiemKeTrucQuan = () => {
       setLoading(true)
       // Chỉ lấy đợt đang mở
       const response = await kiemkeApi.getAllDotKiemKe('DANGMO')
-      setDanhSachDot(response.data || [])
+      const dots = response.data || []
+      
+      // Lấy thống kê realtime cho mỗi đợt
+      const dotsWithStats = await Promise.all(
+        dots.map(async (dot) => {
+          try {
+            const chiTietResponse = await kiemkeApi.getChiTietKiemKe(dot.dotkiemkeId)
+            const chiTietList = chiTietResponse.data || []
+            
+            const tongTaiSan = chiTietList.length
+            const daKiem = chiTietList.filter(item => 
+              item.ketqua && item.ketqua !== 'CHUAKIEM'
+            ).length
+            
+            return {
+              ...dot,
+              tongTaiSan,
+              daKiem
+            }
+          } catch (error) {
+            // Nếu lỗi, giữ nguyên data gốc
+            return dot
+          }
+        })
+      )
+      
+      setDanhSachDot(dotsWithStats)
     } catch (error) {
       message.error('Không thể tải danh sách đợt kiểm kê')
     } finally {
