@@ -53,7 +53,12 @@ jobs:
         run: npm ci
       
       - name: Build frontend
-        run: npm run build
+        run: |
+          # Sửa base path cho repo thanhdu
+          if [[ "${{ github.repository }}" == "thanhdu-create/QuanLyTaiSan" ]]; then
+            sed -i "s|base: '/quanlytaisan/'|base: '/QuanLyTaiSan/'|g" vite.config.js
+          fi
+          npm run build
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL || 'https://quanlytaisan-6hhw.onrender.com/api' }}
       
