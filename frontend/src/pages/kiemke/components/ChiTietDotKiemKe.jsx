@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Modal, Tag, Space, Spin, message, Card, Row, Col, Statistic, Progress, Button, Radio, Select, Grid, Descriptions, Collapse, Badge } from 'antd'
-import { CheckCircleOutlined, CloseCircleOutlined, WarningOutlined, QuestionCircleOutlined, FileTextOutlined, QrcodeOutlined, EyeOutlined, DownOutlined, FilePdfOutlined, DownloadOutlined, FileWordOutlined } from '@ant-design/icons'
+import { Modal, Tag, Space, Spin, message, Card, Row, Col, Statistic, Progress, Button, Radio, Select, Grid, Descriptions, Collapse, Badge, Table } from 'antd'
+import { CheckCircleOutlined, CloseCircleOutlined, WarningOutlined, QuestionCircleOutlined, FileTextOutlined, QrcodeOutlined, EyeOutlined, DownOutlined, FilePdfOutlined, DownloadOutlined, FileWordOutlined, AppstoreOutlined, PieChartOutlined } from '@ant-design/icons'
 import kiemkeApi from '../../../api/kiemkeApi'
 import taisanApi from '../../../api/taisanApi'
 import viTriApi from '../../../api/vitriApi'
@@ -24,6 +24,7 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
   const [filterKetQua, setFilterKetQua] = useState('ALL') // ALL, CHUAKIEM, CO, LECHVITRI, THIEU
   const [exporting, setExporting] = useState(false)
   const [debugInfo, setDebugInfo] = useState([])
+  const [isLoaiTaiSanModalOpen, setIsLoaiTaiSanModalOpen] = useState(false)
   
   const screens = useBreakpoint()
   const isMobile = screens.xs || screens.sm
@@ -314,14 +315,134 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
     ? Math.round((dotKiemKe?.coMatDungViTri / dotKiemKe?.tongTaiSan) * 100)
     : 0
 
+  // Tính toán thống kê theo loại tài sản
+  const thongKeTheoLoai = () => {
+    const loaiMap = {}
+    
+    data.forEach(item => {
+      const tenloai = item.tenloai || 'Chưa phân loại'
+      
+      if (!loaiMap[tenloai]) {
+        loaiMap[tenloai] = {
+          tenloai,
+          tongSo: 0,
+          daKiem: 0,
+          co: 0,
+          lechViTri: 0,
+          thieu: 0,
+          chuaKiem: 0
+        }
+      }
+      
+      loaiMap[tenloai].tongSo++
+      
+      if (item.ketqua) {
+        loaiMap[tenloai].daKiem++
+        if (item.ketqua === KET_QUA_KIEM_KE.CO) {
+          loaiMap[tenloai].co++
+        } else if (item.ketqua === KET_QUA_KIEM_KE.LECHVITRI) {
+          loaiMap[tenloai].lechViTri++
+        } else if (item.ketqua === KET_QUA_KIEM_KE.THIEU) {
+          loaiMap[tenloai].thieu++
+        }
+      } else {
+        loaiMap[tenloai].chuaKiem++
+      }
+    })
+    
+    return Object.values(loaiMap).sort((a, b) => b.tongSo - a.tongSo)
+  }
+
+  const thongKeLoaiData = thongKeTheoLoai()
+  
+  // Debug: Log để kiểm tra
+  console.log('🔍 ChiTietDotKiemKe - Footer được render')
+  console.log('📊 Thống kê theo loại data:', thongKeLoaiData)
+  
+  // Render component
+
+  // Columns cho bảng thống kê theo loại
+  const loaiTaiSanColumns = [
+    {
+      title: '#',
+      key: 'index',
+      width: 50,
+      render: (_, __, index) => index + 1,
+      align: 'center'
+    },
+    {
+      title: 'Loại tài sản',
+      dataIndex: 'tenloai',
+      key: 'tenloai',
+      ellipsis: true,
+      render: (text) => <strong>{text}</strong>
+    },
+    {
+      title: 'Tổng',
+      dataIndex: 'tongSo',
+      key: 'tongSo',
+      width: isMobile ? 60 : 80,
+      align: 'center',
+      render: (val) => <Tag color="blue">{val}</Tag>
+    },
+    {
+      title: 'Đã kiểm',
+      dataIndex: 'daKiem',
+      key: 'daKiem',
+      width: isMobile ? 70 : 90,
+      align: 'center',
+      render: (val, record) => {
+        const percent = record.tongSo > 0 ? Math.round((val / record.tongSo) * 100) : 0
+        return (
+          <div>
+            <div><Tag color="green">{val}</Tag></div>
+            {!isMobile && <div style={{ fontSize: 11, color: '#52c41a' }}>{percent}%</div>}
+          </div>
+        )
+      }
+    },
+    {
+      title: 'Có',
+      dataIndex: 'co',
+      key: 'co',
+      width: isMobile ? 50 : 70,
+      align: 'center',
+      render: (val) => val > 0 ? <Tag color="success" icon={<CheckCircleOutlined />}>{val}</Tag> : <span style={{ color: '#ccc' }}>0</span>
+    },
+    {
+      title: 'Lệch VT',
+      dataIndex: 'lechViTri',
+      key: 'lechViTri',
+      width: isMobile ? 70 : 90,
+      align: 'center',
+      render: (val) => val > 0 ? <Tag color="warning" icon={<WarningOutlined />}>{val}</Tag> : <span style={{ color: '#ccc' }}>0</span>
+    },
+    {
+      title: 'Thiếu',
+      dataIndex: 'thieu',
+      key: 'thieu',
+      width: isMobile ? 60 : 70,
+      align: 'center',
+      render: (val) => val > 0 ? <Tag color="error" icon={<CloseCircleOutlined />}>{val}</Tag> : <span style={{ color: '#ccc' }}>0</span>
+    }
+  ]
+
   return (
     <Modal
       title={isMobile ? dotKiemKe?.tendot : `Chi tiết: ${dotKiemKe?.tendot}`}
       open={visible}
       onCancel={onClose}
       footer={
-        <Space style={{ width: '100%', justifyContent: 'space-between' }}>
-          <Button onClick={onClose}>Đóng</Button>
+        <Space style={{ width: '100%', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <Space>
+            <Button onClick={onClose}>Đóng</Button>
+            <Button
+              icon={<PieChartOutlined />}
+              onClick={() => setIsLoaiTaiSanModalOpen(true)}
+            >
+              {isMobile ? 'Thống kê' : 'Thống kê theo loại'}
+            </Button>
+          </Space>
           <Button
             type="primary"
             icon={<FileWordOutlined />}
@@ -908,6 +1029,109 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
             )}
           </Descriptions>
         )}
+      </Modal>
+
+      {/* Modal Thống kê theo loại tài sản */}
+      <Modal
+        title={
+          <Space>
+            <PieChartOutlined />
+            <span>Thống kê theo loại tài sản</span>
+          </Space>
+        }
+        open={isLoaiTaiSanModalOpen}
+        onCancel={() => setIsLoaiTaiSanModalOpen(false)}
+        footer={
+          <Button onClick={() => setIsLoaiTaiSanModalOpen(false)}>
+            Đóng
+          </Button>
+        }
+        width={isMobile ? '95%' : isTablet ? '85%' : 800}
+        centered
+      >
+        <Space direction="vertical" style={{ width: '100%' }} size="large">
+          {/* Tổng quan */}
+          <Card size="small" style={{ background: '#f0f5ff', border: '1px solid #adc6ff' }}>
+            <Row gutter={16}>
+              <Col span={8}>
+                <Statistic
+                  title="Tổng loại TS"
+                  value={thongKeLoaiData.length}
+                  prefix={<AppstoreOutlined />}
+                  valueStyle={{ color: '#1890ff', fontSize: isMobile ? 20 : 24 }}
+                />
+              </Col>
+              <Col span={8}>
+                <Statistic
+                  title="Tổng TS"
+                  value={data.length}
+                  prefix={<FileTextOutlined />}
+                  valueStyle={{ color: '#52c41a', fontSize: isMobile ? 20 : 24 }}
+                />
+              </Col>
+              <Col span={8}>
+                <Statistic
+                  title="Đã kiểm"
+                  value={data.filter(d => d.ketqua).length}
+                  suffix={`/ ${data.length}`}
+                  valueStyle={{ color: '#faad14', fontSize: isMobile ? 20 : 24 }}
+                />
+              </Col>
+            </Row>
+          </Card>
+
+          {/* Bảng thống kê */}
+          <Table
+            columns={loaiTaiSanColumns}
+            dataSource={thongKeLoaiData}
+            rowKey="tenloai"
+            pagination={false}
+            size={isMobile ? 'small' : 'middle'}
+            scroll={{ x: 'max-content', y: isMobile ? 400 : 500 }}
+            bordered
+            summary={(pageData) => {
+              let totalTongSo = 0
+              let totalDaKiem = 0
+              let totalCo = 0
+              let totalLechViTri = 0
+              let totalThieu = 0
+
+              pageData.forEach(({ tongSo, daKiem, co, lechViTri, thieu }) => {
+                totalTongSo += tongSo
+                totalDaKiem += daKiem
+                totalCo += co
+                totalLechViTri += lechViTri
+                totalThieu += thieu
+              })
+
+              return (
+                <Table.Summary.Row style={{ background: '#fafafa', fontWeight: 'bold' }}>
+                  <Table.Summary.Cell index={0} align="center">
+                    <strong>Tổng</strong>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={1}>
+                    <strong style={{ color: '#1890ff' }}>{pageData.length} loại</strong>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={2} align="center">
+                    <Tag color="blue" style={{ fontWeight: 'bold', fontSize: 13 }}>{totalTongSo}</Tag>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={3} align="center">
+                    <Tag color="green" style={{ fontWeight: 'bold', fontSize: 13 }}>{totalDaKiem}</Tag>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={4} align="center">
+                    <Tag color="success" style={{ fontWeight: 'bold', fontSize: 13 }}>{totalCo}</Tag>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={5} align="center">
+                    <Tag color="warning" style={{ fontWeight: 'bold', fontSize: 13 }}>{totalLechViTri}</Tag>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={6} align="center">
+                    <Tag color="error" style={{ fontWeight: 'bold', fontSize: 13 }}>{totalThieu}</Tag>
+                  </Table.Summary.Cell>
+                </Table.Summary.Row>
+              )
+            }}
+          />
+        </Space>
       </Modal>
     </Modal>
   )

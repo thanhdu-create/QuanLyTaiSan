@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Table, Button, Modal, Form, Input, Space, message, Select, Dropdown, Grid, Empty, Pagination, Spin, Card, Tag } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, DownOutlined, InboxOutlined, FileWordOutlined } from '@ant-design/icons'
+import { PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, DownOutlined, InboxOutlined, FileWordOutlined, PieChartOutlined, AppstoreOutlined } from '@ant-design/icons'
 import viTriApi from '../../../api/vitriApi'
 import donviApi from '../../../api/donviApi'
 import taisanApi from '../../../api/taisanApi'
@@ -24,6 +24,8 @@ const ViTriTab = () => {
   const isMobile = screens.md === false
   const [mobilePage, setMobilePage] = useState(1)
   const [expandedMobileCard, setExpandedMobileCard] = useState(null)
+  const [isThongKeModalOpen, setIsThongKeModalOpen] = useState(false)
+  const [selectedViTriForThongKe, setSelectedViTriForThongKe] = useState(null)
   const MOBILE_PAGE_SIZE = 10
   const mobileTotalPages = Math.max(1, Math.ceil(data.length / MOBILE_PAGE_SIZE))
   const safeMobilePage = Math.min(mobilePage, mobileTotalPages)
@@ -182,6 +184,34 @@ const ViTriTab = () => {
         key: 'export'
       })
     }
+  }
+
+  // Mở modal thống kê theo loại
+  const handleOpenThongKe = (record) => {
+    setSelectedViTriForThongKe(record)
+    setIsThongKeModalOpen(true)
+  }
+
+  // Tính toán thống kê theo loại tài sản
+  const thongKeTheoLoai = (taiSanList) => {
+    const loaiMap = {}
+    
+    taiSanList.forEach(item => {
+      const tenloai = item.tenloai || 'Chưa phân loại'
+      
+      if (!loaiMap[tenloai]) {
+        loaiMap[tenloai] = {
+          tenloai,
+          tongSo: 0,
+          danhSach: []
+        }
+      }
+      
+      loaiMap[tenloai].tongSo++
+      loaiMap[tenloai].danhSach.push(item)
+    })
+    
+    return Object.values(loaiMap).sort((a, b) => b.tongSo - a.tongSo)
   }
 
   const handleSubmit = async (values) => {
@@ -353,8 +383,19 @@ const ViTriTab = () => {
 
     return (
       <div style={{ background: '#fafafa', padding: 16, borderRadius: 8 }}>
-        <div style={{ marginBottom: 12, fontSize: 14, fontWeight: 500, color: '#262626' }}>
-          📦 Danh sách tài sản trong phòng ({taiSanList.length})
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <div style={{ fontSize: 14, fontWeight: 500, color: '#262626' }}>
+            📦 Danh sách tài sản trong phòng ({taiSanList.length})
+          </div>
+          <Button
+            type="primary"
+            ghost
+            size="small"
+            icon={<PieChartOutlined />}
+            onClick={() => handleOpenThongKe(record)}
+          >
+            Thống kê theo loại
+          </Button>
         </div>
         <Table
           columns={taiSanColumns}
@@ -440,8 +481,19 @@ const ViTriTab = () => {
                         />
                       ) : (
                         <>
-                          <div style={{ marginBottom: 8, fontSize: 13, fontWeight: 500, color: '#262626' }}>
-                            📦 Có {taiSanList.length} tài sản
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                            <div style={{ fontSize: 13, fontWeight: 500, color: '#262626' }}>
+                              📦 Có {taiSanList.length} tài sản
+                            </div>
+                            <Button
+                              type="link"
+                              size="small"
+                              icon={<PieChartOutlined />}
+                              onClick={() => handleOpenThongKe(record)}
+                              style={{ padding: 0, fontSize: 12 }}
+                            >
+                              Thống kê
+                            </Button>
                           </div>
                           {taiSanList.map((ts, idx) => (
                             <div
@@ -589,6 +641,128 @@ const ViTriTab = () => {
             </Space>
           </Form.Item>
         </Form>
+      </Modal>
+
+      {/* Modal Thống kê theo loại tài sản */}
+      <Modal
+        title={
+          <Space>
+            <PieChartOutlined />
+            <span>Thống kê theo loại tài sản - {selectedViTriForThongKe?.tenvitri}</span>
+          </Space>
+        }
+        open={isThongKeModalOpen}
+        onCancel={() => {
+          setIsThongKeModalOpen(false)
+          setSelectedViTriForThongKe(null)
+        }}
+        footer={
+          <Button onClick={() => {
+            setIsThongKeModalOpen(false)
+            setSelectedViTriForThongKe(null)
+          }}>
+            Đóng
+          </Button>
+        }
+        width={isMobile ? '95%' : 800}
+        centered
+      >
+        {selectedViTriForThongKe && (() => {
+          const taiSanList = taiSanByViTri[selectedViTriForThongKe.vitriId] || []
+          const thongKeData = thongKeTheoLoai(taiSanList)
+
+          return (
+            <Space direction="vertical" style={{ width: '100%' }} size="large">
+              {/* Tổng quan */}
+              <Card size="small" style={{ background: '#f0f5ff', border: '1px solid #adc6ff' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', gap: 16 }}>
+                  <div style={{ textAlign: 'center' }}>
+                    <div style={{ fontSize: isMobile ? 20 : 24, fontWeight: 600, color: '#1890ff' }}>
+                      {thongKeData.length}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#595959' }}>
+                      <AppstoreOutlined /> Loại tài sản
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'center' }}>
+                    <div style={{ fontSize: isMobile ? 20 : 24, fontWeight: 600, color: '#52c41a' }}>
+                      {taiSanList.length}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#595959' }}>
+                      <InboxOutlined /> Tổng tài sản
+                    </div>
+                  </div>
+                </div>
+              </Card>
+
+              {/* Bảng thống kê */}
+              <Table
+                columns={[
+                  {
+                    title: '#',
+                    key: 'index',
+                    width: 50,
+                    render: (_, __, index) => index + 1,
+                    align: 'center'
+                  },
+                  {
+                    title: 'Loại tài sản',
+                    dataIndex: 'tenloai',
+                    key: 'tenloai',
+                    ellipsis: true,
+                    render: (text) => <strong>{text}</strong>
+                  },
+                  {
+                    title: 'Số lượng',
+                    dataIndex: 'tongSo',
+                    key: 'tongSo',
+                    width: isMobile ? 80 : 100,
+                    align: 'center',
+                    render: (val) => <Tag color="blue" style={{ fontSize: 13 }}>{val}</Tag>
+                  },
+                  {
+                    title: 'Tỷ lệ',
+                    key: 'tile',
+                    width: isMobile ? 80 : 100,
+                    align: 'center',
+                    render: (_, record) => {
+                      const percent = taiSanList.length > 0 
+                        ? Math.round((record.tongSo / taiSanList.length) * 100) 
+                        : 0
+                      return <span style={{ fontSize: 13, fontWeight: 500 }}>{percent}%</span>
+                    }
+                  }
+                ]}
+                dataSource={thongKeData}
+                rowKey="tenloai"
+                pagination={false}
+                size={isMobile ? 'small' : 'middle'}
+                scroll={{ y: isMobile ? 300 : 400 }}
+                bordered
+                summary={(pageData) => {
+                  const totalTongSo = pageData.reduce((sum, item) => sum + item.tongSo, 0)
+                  
+                  return (
+                    <Table.Summary.Row style={{ background: '#fafafa', fontWeight: 'bold' }}>
+                      <Table.Summary.Cell index={0} align="center">
+                        <strong>Tổng</strong>
+                      </Table.Summary.Cell>
+                      <Table.Summary.Cell index={1}>
+                        <strong style={{ color: '#1890ff' }}>{pageData.length} loại</strong>
+                      </Table.Summary.Cell>
+                      <Table.Summary.Cell index={2} align="center">
+                        <Tag color="blue" style={{ fontWeight: 'bold', fontSize: 13 }}>{totalTongSo}</Tag>
+                      </Table.Summary.Cell>
+                      <Table.Summary.Cell index={3} align="center">
+                        <strong>100%</strong>
+                      </Table.Summary.Cell>
+                    </Table.Summary.Row>
+                  )
+                }}
+              />
+            </Space>
+          )
+        })()}
       </Modal>
     </>
   )

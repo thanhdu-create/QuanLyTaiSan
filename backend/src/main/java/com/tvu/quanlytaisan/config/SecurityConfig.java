@@ -68,9 +68,7 @@ public class SecurityConfig {
     
     @Bean
     public PasswordEncoder passwordEncoder() {
-        // TEMPORARY: NoOp for debugging - KHÔNG DÙNG TRONG PRODUCTION!
-        return org.springframework.security.crypto.password.NoOpPasswordEncoder.getInstance();
-        // TODO: Đổi lại BCrypt sau khi test xong
-        // return new BCryptPasswordEncoder();
+        // Sử dụng BCrypt để mã hóa mật khẩu an toàn
+        return new BCryptPasswordEncoder();
     }
 }

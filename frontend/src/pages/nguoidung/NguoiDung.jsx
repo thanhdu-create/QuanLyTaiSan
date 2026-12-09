@@ -26,6 +26,7 @@ import {
   EllipsisOutlined,
   SearchOutlined,
   SafetyCertificateOutlined,
+  KeyOutlined,
 } from '@ant-design/icons'
 import nguoidungApi from '../../api/nguoidungApi'
 import donviApi from '../../api/donviApi'
@@ -51,7 +52,10 @@ const NguoiDung = () => {
   const [permissionUser, setPermissionUser] = useState(null)
   const [permissionCodes, setPermissionCodes] = useState([])
   const [savingPermission, setSavingPermission] = useState(false)
+  const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false)
+  const [changingPasswordUser, setChangingPasswordUser] = useState(null)
   const [form] = Form.useForm()
+  const [changePasswordForm] = Form.useForm()
 
   const screens = Grid.useBreakpoint()
   // Phone: dưới breakpoint md (768px); tablet: md đến dưới lg (992px)
@@ -162,6 +166,40 @@ const NguoiDung = () => {
     }
   }
 
+  const openChangePasswordModal = (record) => {
+    setChangingPasswordUser(record)
+    changePasswordForm.resetFields()
+    setIsChangePasswordModalOpen(true)
+  }
+
+  const closeChangePasswordModal = () => {
+    setIsChangePasswordModalOpen(false)
+    setChangingPasswordUser(null)
+    changePasswordForm.resetFields()
+  }
+
+  const handleChangePassword = async (values) => {
+    if (!changingPasswordUser) return
+
+    try {
+      const payload = {
+        tendangnhap: changingPasswordUser.tendangnhap,
+        hoten: changingPasswordUser.hoten,
+        email: changingPasswordUser.email,
+        vaitro: changingPasswordUser.vaitro,
+        donviId: changingPasswordUser.donviId,
+        hoatdong: changingPasswordUser.hoatdong,
+        matkhau: values.matkhaumoi, // Backend sẽ tự động hash
+      }
+
+      await nguoidungApi.update(changingPasswordUser.nguoidungId, payload)
+      message.success('Đổi mật khẩu thành công')
+      closeChangePasswordModal()
+    } catch (error) {
+      message.error(error.response?.data?.message || 'Không thể đổi mật khẩu')
+    }
+  }
+
   const handleDelete = async (id) => {
     try {
       await nguoidungApi.delete(id)
@@ -219,8 +257,14 @@ const NguoiDung = () => {
     {
       key: 'edit',
       icon: <EditOutlined />,
-      label: 'Sửa',
+      label: 'Sửa thông tin',
       onClick: () => handleEdit(record),
+    },
+    {
+      key: 'changePassword',
+      icon: <KeyOutlined />,
+      label: 'Đổi mật khẩu',
+      onClick: () => openChangePasswordModal(record),
     },
     {
       key: 'permission',
@@ -517,23 +561,23 @@ const NguoiDung = () => {
             <Input placeholder="Nhập email" />
           </Form.Item>
 
-          <Form.Item
-            name="matkhau"
-            label={editingId ? 'Mật khẩu mới' : 'Mật khẩu'}
-            rules={[
-              { required: !editingId, message: 'Vui lòng nhập mật khẩu' },
-              {
-                validator: (_, value) =>
-                  !value || value.length >= 6
-                    ? Promise.resolve()
-                    : Promise.reject(new Error('Mật khẩu phải có ít nhất 6 ký tự')),
-              },
-            ]}
-          >
-            <Input.Password
-              placeholder={editingId ? 'Để trống nếu không đổi mật khẩu' : 'Nhập mật khẩu'}
-            />
-          </Form.Item>
+          {!editingId && (
+            <Form.Item
+              name="matkhau"
+              label="Mật khẩu"
+              rules={[
+                { required: true, message: 'Vui lòng nhập mật khẩu' },
+                {
+                  validator: (_, value) =>
+                    !value || value.length >= 6
+                      ? Promise.resolve()
+                      : Promise.reject(new Error('Mật khẩu phải có ít nhất 6 ký tự')),
+                },
+              ]}
+            >
+              <Input.Password placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)" />
+            </Form.Item>
+          )}
 
           <Form.Item
             name="vaitro"
@@ -608,6 +652,96 @@ const NguoiDung = () => {
                 />
               </>
             )}
+          </>
+        )}
+      </Modal>
+
+      {/* Modal Đổi mật khẩu */}
+      <Modal
+        title={
+          <Space>
+            <KeyOutlined />
+            <span>Đổi mật khẩu</span>
+          </Space>
+        }
+        open={isChangePasswordModalOpen}
+        onCancel={closeChangePasswordModal}
+        footer={null}
+        width={isMobile ? '100%' : 480}
+      >
+        {changingPasswordUser && (
+          <>
+            <Alert
+              type="info"
+              showIcon
+              message={`Đổi mật khẩu cho: ${changingPasswordUser.hoten} (${changingPasswordUser.tendangnhap})`}
+              style={{ marginBottom: 16 }}
+            />
+            <Form
+              form={changePasswordForm}
+              layout="vertical"
+              onFinish={handleChangePassword}
+            >
+              <Form.Item
+                name="matkhaumoi"
+                label="Mật khẩu mới"
+                rules={[
+                  { required: true, message: 'Vui lòng nhập mật khẩu mới' },
+                  { min: 6, message: 'Mật khẩu phải có ít nhất 6 ký tự' },
+                  {
+                    pattern: /^(?=.*[a-zA-Z])(?=.*\d).{6,}$/,
+                    message: 'Mật khẩu phải chứa cả chữ và số',
+                  },
+                ]}
+                extra="Mật khẩu tối thiểu 6 ký tự, bao gồm cả chữ và số"
+              >
+                <Input.Password
+                  placeholder="Nhập mật khẩu mới"
+                  autoComplete="new-password"
+                  size="large"
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="xacnhanmatkhau"
+                label="Xác nhận mật khẩu"
+                dependencies={['matkhaumoi']}
+                rules={[
+                  { required: true, message: 'Vui lòng xác nhận mật khẩu' },
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      if (!value || getFieldValue('matkhaumoi') === value) {
+                        return Promise.resolve()
+                      }
+                      return Promise.reject(new Error('Mật khẩu xác nhận không khớp!'))
+                    },
+                  }),
+                ]}
+              >
+                <Input.Password
+                  placeholder="Nhập lại mật khẩu mới"
+                  autoComplete="new-password"
+                  size="large"
+                />
+              </Form.Item>
+
+              <Alert
+                type="warning"
+                showIcon
+                message="Lưu ý"
+                description="Mật khẩu sẽ được mã hóa an toàn bằng BCrypt trước khi lưu vào database."
+                style={{ marginBottom: 16 }}
+              />
+
+              <Form.Item>
+                <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
+                  <Button onClick={closeChangePasswordModal}>Hủy</Button>
+                  <Button type="primary" htmlType="submit" icon={<KeyOutlined />}>
+                    Đổi mật khẩu
+                  </Button>
+                </Space>
+              </Form.Item>
+            </Form>
           </>
         )}
       </Modal>
