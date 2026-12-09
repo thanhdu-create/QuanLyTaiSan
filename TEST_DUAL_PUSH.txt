@@ -1,0 +1,7 @@
+File test để kiểm tra dual push
+
+Khi file này được commit và push, nó sẽ xuất hiện trên:
+1. https://github.com/trannhutthien/quanlytaisan
+2. https://github.com/thanhdu-create/QuanLyTaiSan
+
+Thời gian tạo: 2025
