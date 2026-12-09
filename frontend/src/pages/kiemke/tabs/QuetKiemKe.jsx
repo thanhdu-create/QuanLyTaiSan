@@ -82,23 +82,28 @@ const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
       // Tìm tài sản theo mã
       const response = await taisanApi.getByMa(mataisan)
       
+      // Backend trả về { data: TaiSanResponse, message, success }
+      const taiSanData = response.data
+      
       addDebugLog('success', 'API trả về thành công', {
-        mataisan: response?.mataisan,
-        tentaisan: response?.tentaisan,
-        tenloai: response?.tenloai,
-        tenvitri: response?.tenvitri,
-        hasData: !!response
+        fullResponse: response,
+        taiSanData: taiSanData,
+        mataisan: taiSanData?.mataisan,
+        tentaisan: taiSanData?.tentaisan,
+        tenloai: taiSanData?.tenloai,
+        tenvitri: taiSanData?.tenvitri
       })
       
-      console.log('🔍 Scanned asset response:', response)
-      console.log('🔍 Asset code:', response?.mataisan)
-      console.log('🔍 Asset name:', response?.tentaisan)
+      console.log('🔍 Full response:', response)
+      console.log('🔍 Scanned asset data:', taiSanData)
+      console.log('🔍 Asset code:', taiSanData?.mataisan)
+      console.log('🔍 Asset name:', taiSanData?.tentaisan)
       
-      setScannedTaiSan(response)
+      setScannedTaiSan(taiSanData)
       // Tự động chọn kết quả "Có" sau khi quét thành công
       setKetqua(KET_QUA_KIEM_KE.CO)
       setVitrithucteId(null)
-      message.success(`Đã quét: ${response?.tentaisan || mataisan}`)
+      message.success(`Đã quét: ${taiSanData?.tentaisan || mataisan}`)
     } catch (error) {
       console.error('❌ Error scanning:', error)
       

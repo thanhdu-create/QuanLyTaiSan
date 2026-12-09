@@ -23,10 +23,16 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
   const [filterKetQua, setFilterKetQua] = useState('ALL') // ALL, CHUAKIEM, CO, LECHVITRI, THIEU
   const [exporting, setExporting] = useState(false)
+  const [debugInfo, setDebugInfo] = useState([])
   
   const screens = useBreakpoint()
   const isMobile = screens.xs || screens.sm
   const isTablet = screens.md && !screens.lg
+
+  const addDebugLog = (type, message, data = null) => {
+    const timestamp = new Date().toLocaleTimeString('vi-VN')
+    setDebugInfo(prev => [...prev, { type, message, data, timestamp }].slice(-10))
+  }
 
   useEffect(() => {
     if (visible && dotKiemKe) {
@@ -57,16 +63,46 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
   }
 
   const handleScan = async (mataisan) => {
+    addDebugLog('info', `Bắt đầu quét mã: ${mataisan}`)
+    
     try {
       setLoading(true)
       setIsScanning(false)
       
+      addDebugLog('info', `Gọi API: /tai-san/ma/${mataisan}`)
+      
       // Tìm tài sản theo mã
       const response = await taisanApi.getByMa(mataisan)
-      setScannedTaiSan(response)
-      setKetqua(null)
+      
+      // Backend trả về { data: TaiSanResponse, message, success }
+      const taiSanData = response.data
+      
+      addDebugLog('success', 'API trả về thành công', {
+        fullResponse: response,
+        taiSanData: taiSanData,
+        mataisan: taiSanData?.mataisan,
+        tentaisan: taiSanData?.tentaisan,
+        tenloai: taiSanData?.tenloai,
+        tenvitri: taiSanData?.tenvitri
+      })
+      
+      console.log('🔍 Full response:', response)
+      console.log('🔍 Scanned asset data:', taiSanData)
+      
+      setScannedTaiSan(taiSanData)
+      setKetqua(KET_QUA_KIEM_KE.CO) // Auto-select "Có"
       setVitrithucteId(null)
+      message.success(`Đã quét: ${taiSanData?.tentaisan || mataisan}`)
     } catch (error) {
+      console.error('❌ Error scanning:', error)
+      
+      addDebugLog('error', 'Lỗi khi quét', {
+        message: error?.message,
+        status: error?.response?.status,
+        statusText: error?.response?.statusText,
+        data: error?.response?.data
+      })
+      
       message.error('Không tìm thấy tài sản với mã: ' + mataisan)
       setScannedTaiSan(null)
     } finally {
@@ -77,11 +113,13 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
   const handleSubmitKiemTra = async () => {
     if (!ketqua) {
       message.warning('Vui lòng chọn kết quả kiểm tra')
+      addDebugLog('warning', 'Chưa chọn kết quả kiểm tra')
       return
     }
 
     if (ketqua === KET_QUA_KIEM_KE.LECHVITRI && !vitrithucteId) {
       message.warning('Vui lòng chọn vị trí thực tế')
+      addDebugLog('warning', 'Chưa chọn vị trí thực tế')
       return
     }
 
@@ -93,8 +131,12 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
         ketqua: ketqua,
         vitrithucteId: ketqua === KET_QUA_KIEM_KE.LECHVITRI ? vitrithucteId : null,
       }
+      
+      addDebugLog('info', 'Gửi kết quả kiểm tra', payload)
 
       await kiemkeApi.kiemTraTaiSan(payload)
+      
+      addDebugLog('success', 'Lưu kết quả thành công')
       message.success('Lưu kết quả kiểm tra thành công')
       
       // Reset và refresh data
@@ -104,6 +146,11 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
       setIsScanning(true)
       fetchChiTiet() // Reload danh sách
     } catch (error) {
+      addDebugLog('error', 'Lỗi khi lưu kết quả', {
+        message: error?.response?.data?.message || error?.message,
+        status: error?.response?.status,
+        data: error?.response?.data
+      })
       message.error(error.response?.data?.message || 'Có lỗi xảy ra')
     } finally {
       setSaving(false)
@@ -290,6 +337,48 @@ const ChiTietDotKiemKe = ({ visible, dotKiemKe, onClose, onBatDauKiemKe }) => {
       styles={isMobile ? { body: { padding: '12px', maxHeight: 'calc(100vh - 120px)', overflowY: 'auto' } } : undefined}
     >
       <Spin spinning={loading}>
+        {/* Debug Panel */}
+        <Card 
+          title={
+            <Space>
+              <WarningOutlined />
+              Debug Info ({debugInfo.length} logs)
+              <Button size="small" onClick={() => setDebugInfo([])}>Xóa</Button>
+            </Space>
+          }
+          style={{ marginBottom: isMobile ? 12 : 16, background: '#fffbe6', borderColor: '#ffe58f' }}
+          size="small"
+        >
+          {debugInfo.length > 0 ? (
+            <div style={{ maxHeight: 200, overflowY: 'auto', fontSize: 11, fontFamily: 'monospace' }}>
+              {debugInfo.map((log, index) => (
+                <div 
+                  key={index} 
+                  style={{ 
+                    marginBottom: 8, 
+                    padding: 6,
+                    background: log.type === 'error' ? '#fff2f0' : log.type === 'success' ? '#f6ffed' : '#f0f0f0',
+                    borderLeft: `3px solid ${log.type === 'error' ? '#ff4d4f' : log.type === 'success' ? '#52c41a' : '#1890ff'}`,
+                    borderRadius: 4
+                  }}
+                >
+                  <div><strong>[{log.timestamp}] {log.type.toUpperCase()}</strong></div>
+                  <div>{log.message}</div>
+                  {log.data && (
+                    <pre style={{ margin: 0, fontSize: 10, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+                      {JSON.stringify(log.data, null, 2)}
+                    </pre>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div style={{ padding: 8, color: '#999', textAlign: 'center' }}>
+              Chưa có log. Thử quét mã QR hoặc lưu kết quả để xem debug info.
+            </div>
+          )}
+        </Card>
+        
         {/* Thông tin đợt kiểm kê */}
         <Card 
           size="small" 
