@@ -70,7 +70,8 @@ const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
       // Tìm tài sản theo mã
       const response = await taisanApi.getByMa(mataisan)
       setScannedTaiSan(response)
-      setKetqua(null)
+      // Tự động chọn kết quả "Có" sau khi quét thành công
+      setKetqua(KET_QUA_KIEM_KE.CO)
       setVitrithucteId(null)
     } catch (error) {
       message.error('Không tìm thấy tài sản với mã: ' + mataisan)
