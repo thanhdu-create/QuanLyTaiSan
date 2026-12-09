@@ -55,7 +55,7 @@ jobs:
       - name: Build frontend
         run: npm run build
         env:
-          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://api.example.com/api' }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://quanlytaisan-6hhw.onrender.com/api' }}
       
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

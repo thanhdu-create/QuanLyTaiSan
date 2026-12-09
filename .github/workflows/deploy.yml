@@ -31,8 +31,8 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          # Điền biến này trong Settings -> Secrets and variables -> Actions -> Variables
-          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://example.com/api' }}
+          # Backend API URL - Render Free (có thể ngủ sau 15 phút không dùng)
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://quanlytaisan-6hhw.onrender.com/api' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist
