@@ -7,6 +7,7 @@ import taisanApi from '../../../api/taisanApi'
 import QrScanner from '../../../components/QrScanner'
 import { KET_QUA_KIEM_KE, KET_QUA_KIEM_KE_LABEL, TRANG_THAI_DOT_KIEM_KE } from '../../../utils/constants'
 
+// QuetKiemKe component - v2.0 with Debug Panel
 const { useBreakpoint } = Grid
 
 const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
@@ -170,19 +171,19 @@ const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
 
   return (
     <div>
-      {/* Debug Panel */}
-      {debugInfo.length > 0 && (
-        <Card 
-          title={
-            <Space>
-              <WarningOutlined />
-              Debug Info
-              <Button size="small" onClick={() => setDebugInfo([])}>Xóa</Button>
-            </Space>
-          }
-          style={{ marginBottom: 16 }}
-          size="small"
-        >
+      {/* Debug Panel - Always visible during development */}
+      <Card 
+        title={
+          <Space>
+            <WarningOutlined />
+            Debug Info ({debugInfo.length} logs)
+            <Button size="small" onClick={() => setDebugInfo([])}>Xóa</Button>
+          </Space>
+        }
+        style={{ marginBottom: 16, background: '#fffbe6', borderColor: '#ffe58f' }}
+        size="small"
+      >
+        {debugInfo.length > 0 ? (
           <div style={{ maxHeight: 200, overflowY: 'auto', fontSize: 11, fontFamily: 'monospace' }}>
             {debugInfo.map((log, index) => (
               <div 
@@ -205,8 +206,12 @@ const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
               </div>
             ))}
           </div>
-        </Card>
-      )}
+        ) : (
+          <div style={{ padding: 8, color: '#999', textAlign: 'center' }}>
+            Chưa có log. Thử quét mã QR hoặc lưu kết quả để xem debug info.
+          </div>
+        )}
+      </Card>
       
       <Card style={{ marginBottom: 16 }}>
         <Space direction="vertical" style={{ width: '100%' }} size="large">
