@@ -69,11 +69,6 @@ const DangNhap = () => {
           </Button>
         </Form.Item>
       </Form>
-      <div style={{ marginTop: 16, textAlign: 'center', color: '#999', fontSize: 12 }}>
-        <p>Tài khoản mặc định:</p>
-        <p>Admin: <code>admin / admin123</code></p>
-        <p>User: <code>user / user123</code></p>
-      </div>
     </Card>
   )
 }
