@@ -18,9 +18,15 @@ const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
   const [vitrithucteId, setVitrithucteId] = useState(null)
   const [loading, setLoading] = useState(false)
   const [isScanning, setIsScanning] = useState(false)
+  const [debugInfo, setDebugInfo] = useState([])
 
   const screens = useBreakpoint()
   const isMobile = screens.xs || screens.sm
+  
+  const addDebugLog = (type, message, data = null) => {
+    const timestamp = new Date().toLocaleTimeString('vi-VN')
+    setDebugInfo(prev => [...prev, { type, message, data, timestamp }].slice(-10)) // Giữ 10 log cuối
+  }
 
   useEffect(() => {
     fetchDotKiemKe()
@@ -58,8 +64,11 @@ const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
   }
 
   const handleScan = async (mataisan) => {
+    addDebugLog('info', `Bắt đầu quét mã: ${mataisan}`)
+    
     if (!selectedDot) {
       message.warning('Vui lòng chọn đợt kiểm kê trước')
+      addDebugLog('warning', 'Chưa chọn đợt kiểm kê')
       return
     }
 
@@ -67,11 +76,23 @@ const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
       setLoading(true)
       setIsScanning(false)
       
+      addDebugLog('info', `Gọi API: /tai-san/ma/${mataisan}`)
+      
       // Tìm tài sản theo mã
       const response = await taisanApi.getByMa(mataisan)
+      
+      addDebugLog('success', 'API trả về thành công', {
+        mataisan: response?.mataisan,
+        tentaisan: response?.tentaisan,
+        tenloai: response?.tenloai,
+        tenvitri: response?.tenvitri,
+        hasData: !!response
+      })
+      
       console.log('🔍 Scanned asset response:', response)
       console.log('🔍 Asset code:', response?.mataisan)
       console.log('🔍 Asset name:', response?.tentaisan)
+      
       setScannedTaiSan(response)
       // Tự động chọn kết quả "Có" sau khi quét thành công
       setKetqua(KET_QUA_KIEM_KE.CO)
@@ -79,6 +100,14 @@ const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
       message.success(`Đã quét: ${response?.tentaisan || mataisan}`)
     } catch (error) {
       console.error('❌ Error scanning:', error)
+      
+      addDebugLog('error', 'Lỗi khi quét', {
+        message: error?.message,
+        status: error?.response?.status,
+        statusText: error?.response?.statusText,
+        data: error?.response?.data
+      })
+      
       message.error('Không tìm thấy tài sản với mã: ' + mataisan)
       setScannedTaiSan(null)
     } finally {
@@ -89,11 +118,13 @@ const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
   const handleSubmitKiemTra = async () => {
     if (!ketqua) {
       message.warning('Vui lòng chọn kết quả kiểm tra')
+      addDebugLog('warning', 'Chưa chọn kết quả kiểm tra')
       return
     }
 
     if (ketqua === KET_QUA_KIEM_KE.LECHVITRI && !vitrithucteId) {
       message.warning('Vui lòng chọn vị trí thực tế')
+      addDebugLog('warning', 'Chưa chọn vị trí thực tế')
       return
     }
 
@@ -105,8 +136,12 @@ const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
         ketqua: ketqua,
         vitrithucteId: ketqua === KET_QUA_KIEM_KE.LECHVITRI ? vitrithucteId : null,
       }
+      
+      addDebugLog('info', 'Gửi kết quả kiểm tra', payload)
 
       await kiemkeApi.kiemTraTaiSan(payload)
+      
+      addDebugLog('success', 'Lưu kết quả thành công')
       message.success('Lưu kết quả kiểm tra thành công')
       
       // Reset
@@ -115,6 +150,11 @@ const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
       setVitrithucteId(null)
       setIsScanning(true)
     } catch (error) {
+      addDebugLog('error', 'Lỗi khi lưu kết quả', {
+        message: error?.response?.data?.message || error?.message,
+        status: error?.response?.status,
+        data: error?.response?.data
+      })
       message.error(error.response?.data?.message || 'Có lỗi xảy ra')
     } finally {
       setLoading(false)
@@ -130,6 +170,44 @@ const QuetKiemKe = ({ selectedDot: initialSelectedDot }) => {
 
   return (
     <div>
+      {/* Debug Panel */}
+      {debugInfo.length > 0 && (
+        <Card 
+          title={
+            <Space>
+              <WarningOutlined />
+              Debug Info
+              <Button size="small" onClick={() => setDebugInfo([])}>Xóa</Button>
+            </Space>
+          }
+          style={{ marginBottom: 16 }}
+          size="small"
+        >
+          <div style={{ maxHeight: 200, overflowY: 'auto', fontSize: 11, fontFamily: 'monospace' }}>
+            {debugInfo.map((log, index) => (
+              <div 
+                key={index} 
+                style={{ 
+                  marginBottom: 8, 
+                  padding: 6,
+                  background: log.type === 'error' ? '#fff2f0' : log.type === 'success' ? '#f6ffed' : '#f0f0f0',
+                  borderLeft: `3px solid ${log.type === 'error' ? '#ff4d4f' : log.type === 'success' ? '#52c41a' : '#1890ff'}`,
+                  borderRadius: 4
+                }}
+              >
+                <div><strong>[{log.timestamp}] {log.type.toUpperCase()}</strong></div>
+                <div>{log.message}</div>
+                {log.data && (
+                  <pre style={{ margin: 0, fontSize: 10, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+                    {JSON.stringify(log.data, null, 2)}
+                  </pre>
+                )}
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+      
       <Card style={{ marginBottom: 16 }}>
         <Space direction="vertical" style={{ width: '100%' }} size="large">
           <div>
