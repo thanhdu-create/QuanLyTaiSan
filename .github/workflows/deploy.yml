@@ -1,9 +1,10 @@
 name: Deploy frontend to GitHub Pages
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  # Push trigger BỊ TẮT - Chỉ chạy trên repo thanhdu-create/QuanLyTaiSan
+  # push:
+  #   branches: [main]
+  workflow_dispatch: # Chỉ chạy thủ công nếu cần
 
 permissions:
   contents: read
