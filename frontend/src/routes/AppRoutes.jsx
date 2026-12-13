@@ -4,6 +4,7 @@ import AdminRoute from './AdminRoute'
 import MainLayout from '../layouts/MainLayout'
 import LoginLayout from '../layouts/LoginLayout'
 import DangNhap from '../pages/dangnhap/DangNhap'
+import DangKy from '../pages/dangky/DangKy'
 import Dashboard from '../pages/dashboard/Dashboard'
 import TaiSanList from '../pages/taisan/TaiSanList'
 import TaiSanDetail from '../pages/taisan/TaiSanDetail'
@@ -21,6 +22,7 @@ const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/dangnhap" element={<LoginLayout><DangNhap /></LoginLayout>} />
+      <Route path="/dangky" element={<LoginLayout><DangKy /></LoginLayout>} />
       
       <Route path="/" element={<PrivateRoute><MainLayout /></PrivateRoute>}>
         <Route index element={<Dashboard />} />

@@ -4,9 +4,28 @@ const { Content } = Layout
 
 const LoginLayout = ({ children }) => {
   return (
-    <Layout style={{ minHeight: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center', background: '#f0f2f5' }}>
-      <Content style={{ maxWidth: 400, width: '100%' }}>
-        {children}
+    <Layout 
+      style={{ 
+        minHeight: '100vh',
+        background: '#ffffff',
+        padding: '20px'
+      }}
+    >
+      <Content 
+        style={{ 
+          maxWidth: 450, 
+          width: '100%',
+          margin: '0 auto',
+          display: 'flex',
+          alignItems: 'center',
+          minHeight: '100vh',
+          paddingTop: '20px',
+          paddingBottom: '20px'
+        }}
+      >
+        <div style={{ width: '100%' }}>
+          {children}
+        </div>
       </Content>
     </Layout>
   )

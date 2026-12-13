@@ -2,6 +2,7 @@ package com.tvu.quanlytaisan.controller;
 
 import com.tvu.quanlytaisan.dto.request.ChangePasswordRequest;
 import com.tvu.quanlytaisan.dto.request.LoginRequest;
+import com.tvu.quanlytaisan.dto.request.RegisterRequest;
 import com.tvu.quanlytaisan.dto.response.ApiResponse;
 import com.tvu.quanlytaisan.dto.response.LoginResponse;
 import com.tvu.quanlytaisan.dto.response.UserInfoResponse;
@@ -22,6 +23,12 @@ public class AuthController {
     public ResponseEntity<ApiResponse<LoginResponse>> login(@Valid @RequestBody LoginRequest request) {
         LoginResponse response = authService.login(request);
         return ResponseEntity.ok(ApiResponse.success("Đăng nhập thành công", response));
+    }
+    
+    @PostMapping("/register")
+    public ResponseEntity<ApiResponse<Void>> register(@Valid @RequestBody RegisterRequest request) {
+        authService.register(request);
+        return ResponseEntity.ok(ApiResponse.success("Đăng ký thành công"));
     }
     
     @GetMapping("/me")
