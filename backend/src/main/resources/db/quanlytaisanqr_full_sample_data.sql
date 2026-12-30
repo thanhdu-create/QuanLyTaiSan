@@ -1,4 +1,4 @@
--- =====================================================
+-- ======================================================
 -- HỆ THỐNG QUẢN LÝ TÀI SẢN BẰNG MÃ QR
 -- File: Export dữ liệu đầy đủ với sample data
 -- Mục đích: Import trên máy khác để test
