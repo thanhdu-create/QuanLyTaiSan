@@ -204,3 +204,4 @@ const QrScanner = ({ onScan, onError, onScanSuccess, onScanError }) => {
 }
 
 export default QrScanner
+
