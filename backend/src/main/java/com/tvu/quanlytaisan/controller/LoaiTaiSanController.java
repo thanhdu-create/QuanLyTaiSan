@@ -58,3 +58,4 @@ public class LoaiTaiSanController {
         return ResponseEntity.ok(ApiResponse.success("Xóa loại tài sản thành công"));
     }
 }
+
