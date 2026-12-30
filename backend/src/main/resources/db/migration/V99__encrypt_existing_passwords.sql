@@ -17,3 +17,4 @@ WHERE tendangnhap = 'admin'
 -- Ghi chú:
 -- Sau migration này, tất cả mật khẩu mới sẽ được tự động mã hóa bởi BCryptPasswordEncoder
 -- Các user cần đổi mật khẩu nếu muốn set mật khẩu mới
+
