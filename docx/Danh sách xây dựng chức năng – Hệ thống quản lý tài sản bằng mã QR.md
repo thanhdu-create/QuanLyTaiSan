@@ -296,4 +296,4 @@ Mỗi chức năng dưới đây có phần **Mô tả** giải thích bằng l�
 
 - **Bắt buộc (cốt lõi):** bước 1 đến 7 (đăng nhập, danh mục, tài sản, QR sinh và quét)
 - **Nên có:** bước 8, 9 (bàn giao/thu hồi, sửa chữa) và dashboard thống kê cơ bản ở bước 10
-- **Làm thêm nếu còn thời gian:** in QR hàng loạt, kiểm kê theo đợt, nhắc lịch bảo trì, xuất Excel
+- **Làm thêm nếu còn thời gian:** in QR hàng loạt, kiểm kê theo đợt, nhắc lịch bảo trì, xuất Excel.
