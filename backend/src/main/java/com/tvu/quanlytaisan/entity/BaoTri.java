@@ -55,3 +55,4 @@ public class BaoTri {
     @Column(name = "ngaybaotritieptheo")
     private LocalDate ngaybaotritieptheo;
 }
+
