@@ -20,3 +20,4 @@ logging:
   level:
     com.tvu.quanlytaisan: DEBUG
     org.springframework.web: DEBUG
+
