@@ -26,3 +26,4 @@ const viTriApi = {
 }
 
 export default viTriApi
+
