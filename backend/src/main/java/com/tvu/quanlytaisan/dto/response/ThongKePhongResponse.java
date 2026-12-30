@@ -38,3 +38,4 @@ public class ThongKePhongResponse {
     // Trạng thái
     private Boolean hoanThanh;        // true nếu daQuet = tongTaiSan
 }
+
