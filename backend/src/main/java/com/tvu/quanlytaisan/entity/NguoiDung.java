@@ -47,3 +47,4 @@ public class NguoiDung extends BaseEntity {
     @Column(name = "quyenhan", length = 500)
     private String quyenhan;
 }
+
