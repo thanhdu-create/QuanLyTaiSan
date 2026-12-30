@@ -17,3 +17,4 @@ public interface NguoiDungRepository extends JpaRepository<NguoiDung, Long> {
     boolean existsByEmailAndNguoidungIdNot(String email, Long nguoidungId);
     List<NguoiDung> findByHoatdong(Boolean hoatdong);
 }
+
