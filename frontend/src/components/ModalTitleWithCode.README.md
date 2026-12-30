@@ -8,7 +8,7 @@ Component hiển thị title Modal với mã tự động ở góc phải (kế 
 - ✅ Mã tự động xuất hiện ở góc phải
 - ✅ Màu xanh dương (#1890ff) khi thêm mới
 - ✅ Màu xanh lá (#52c41a) khi chỉnh sửa
-- ✅ Responsive và đẹp mắt
+- ✅ Responsive và đẹp mắt nhất
 
 ## Cách sử dụng
 
