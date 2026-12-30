@@ -25,3 +25,4 @@ public class QuetNhanhRequest {
     // Vị trí hiện tại đang kiểm kê (để kiểm tra lạc phòng)
     private Integer vitriHienTaiId;
 }
+
