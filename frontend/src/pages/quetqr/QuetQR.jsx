@@ -68,3 +68,4 @@ const QuetQR = () => {
 }
 
 export default QuetQR
+
