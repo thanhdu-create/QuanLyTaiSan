@@ -103,3 +103,4 @@ public class TaiSanController {
         return ResponseEntity.ok(ApiResponse.success(qrCodeBase64));
     }
 }
+
