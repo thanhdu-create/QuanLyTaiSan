@@ -79,3 +79,4 @@ const QRScannerModal = ({ visible, onClose, onScan }) => {
 }
 
 export default QRScannerModal
+
