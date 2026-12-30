@@ -15,3 +15,4 @@ public class LoaiTaiSanRequest {
     @Size(max = 100, message = "Tên loại tài sản không được quá 100 ký tự")
     private String tenloai;
 }
+
