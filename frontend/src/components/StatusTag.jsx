@@ -15,3 +15,4 @@ const StatusTag = ({ status }) => {
 }
 
 export default StatusTag
+
