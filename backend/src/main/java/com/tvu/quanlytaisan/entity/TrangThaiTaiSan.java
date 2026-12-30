@@ -23,3 +23,4 @@ public class TrangThaiTaiSan {
     @Column(name = "tentrangthai", length = 50, nullable = false)
     private String tentrangthai;
 }
+
