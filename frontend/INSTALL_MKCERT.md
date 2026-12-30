@@ -90,6 +90,7 @@ Truy cập URL này trên điện thoại → Camera hoạt động ngay!
 - Không cần config gì thêm
 - Có thể share link cho người khác test
 - HTTPS tự động
+  
 
 **Nhược điểm:**
 - URL thay đổi mỗi lần chạy (trừ khi có tài khoản trả phí)
