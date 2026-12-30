@@ -42,3 +42,4 @@ public class NguoiDungRequest {
     // Chỉ cập nhật khi khác null, tránh vô tình xóa quyền khi sửa thông tin cơ bản
     private List<String> quyenhan;
 }
+
