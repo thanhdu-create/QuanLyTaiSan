@@ -38,3 +38,4 @@ export const generateAutoCode = (prefix = 'CODE') => {
   const random = Math.floor(Math.random() * 100).toString().padStart(2, '0')
   return `${prefix}${timestamp}${random}`
 }
+
