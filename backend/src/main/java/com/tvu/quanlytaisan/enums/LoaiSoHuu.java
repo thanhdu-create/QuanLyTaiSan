@@ -9,3 +9,4 @@ public enum LoaiSoHuu {
     DONVI,      // Tài sản của đơn vị - bắt buộc kiểm kê
     CANHAN      // Tài sản cá nhân - không bắt buộc kiểm kê
 }
+
