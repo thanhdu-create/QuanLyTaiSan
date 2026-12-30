@@ -14,3 +14,4 @@ public interface DonViRepository extends JpaRepository<DonVi, Integer> {
     boolean existsByMadonvi(String madonvi);
     Optional<DonVi> findByMadonvi(String madonvi);
 }
+
