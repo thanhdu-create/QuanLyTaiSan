@@ -67,7 +67,7 @@ public interface BaoTriRepository extends JpaRepository<BaoTri, Long> {
            "AND bt.trangthaixuly IN ('CHOXULY', 'DANGXULY')")
     long countQuaHanByDonVi(@Param("donviId") Integer donviId, @Param("ngay") LocalDate ngay);
 
-    // ---- Pham vi ca nhan (nguoi dung khong thuoc don vi) ---
+    // ---- Pham vi ca nhan (nguoi dung khong thuoc don vi) ----
 
     @Query("SELECT bt FROM BaoTri bt WHERE bt.taisan.nguoisudung.nguoidungId = :nguoidungId " +
            "ORDER BY bt.ngaybao DESC, bt.baotriId DESC")
