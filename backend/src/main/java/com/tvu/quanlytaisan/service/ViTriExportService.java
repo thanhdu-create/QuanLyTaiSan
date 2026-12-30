@@ -164,3 +164,4 @@ public class ViTriExportService {
         addParagraph(document, text, false, 12);
     }
 }
+
