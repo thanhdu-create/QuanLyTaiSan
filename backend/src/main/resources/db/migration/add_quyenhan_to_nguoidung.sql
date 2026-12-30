@@ -7,3 +7,4 @@
 ALTER TABLE nguoidung
     ADD COLUMN quyenhan VARCHAR(500) NULL
         COMMENT 'Mã các trang admin được cấp quyền: LUANCHUYEN, BAOTRI, KIEMKE, LOAITAISAN, TAISAN, DONVIVITRI';
+
