@@ -14,3 +14,4 @@ export const getPermissionLabel = (code) =>
 // ADMIN luôn có toàn quyền, người dùng thường cần được cấp mã quyền tương ứng
 export const hasPermission = (user, code) =>
   user?.vaitro === 'ADMIN' || !!user?.quyenhan?.includes(code)
+
