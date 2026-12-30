@@ -1,10 +1,18 @@
 # Backend – Hệ thống Quản lý Tài sản bằng mã QR
 
-API backend cho hệ thống quản lý tài sản bằng mã QR, viết bằng Spring Boot 3.3.5 / Java 17.
+## Thông tin đồ án
 
-- **API production**: https://quanlytaisan-6hhw.onrender.com/api
-- **Health check**: https://quanlytaisan-6hhw.onrender.com/api/health
-- **Repository**: https://github.com/trannhutthien/quanlytaisan
+- **Sinh viên:** Nguyễn Thành Dự
+- **Trường:** Đại học Trà Vinh
+- **Đề tài:** Hệ thống quản lý tài sản bằng mã QR
+- **Công nghệ:** Spring Boot 3.3.5, Java 17, MySQL
+
+## Địa chỉ hệ thống
+
+- **Frontend:** https://thanhdu-create.github.io/QuanLyTaiSan/
+- **Backend API:** https://quanlytaisan-6hhw.onrender.com/api
+- **Health check:** https://quanlytaisan-6hhw.onrender.com/api/health
+- **Repository:** https://github.com/thanhdu-create/QuanLyTaiSan
 
 ## Công nghệ sử dụng
 
@@ -125,3 +133,17 @@ backend/
 ```bash
 .\mvnw.cmd test
 ```
+
+## Xử lý lỗi thường gặp
+
+| Lỗi | Cách xử lý |
+|---|---|
+| Bad credentials | Kiểm tra tài khoản và mật khẩu BCrypt trong database |
+| Unknown column loaisohuu | Kiểm tra cấu trúc bảng taisan |
+| Unknown column ngayketthuc | Kiểm tra cấu trúc bảng dotkiemke |
+| Không kết nối được API | Kiểm tra Backend và cổng 8080 |
+| Không kết nối được database | Kiểm tra MySQL và cấu hình kết nối |
+| Không mở được camera | Kiểm tra quyền camera trên trình duyệt |
+
+Nên sao lưu cơ sở dữ liệu trước khi thay đổi cấu trúc bảng.
+
