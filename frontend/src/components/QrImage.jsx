@@ -73,3 +73,4 @@ const QrImage = ({ taisanId }) => {
 }
 
 export default QrImage
+
