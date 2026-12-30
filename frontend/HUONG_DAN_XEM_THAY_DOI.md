@@ -98,4 +98,4 @@ Nếu sau khi thử tất cả các cách trên mà vẫn không thấy thay đ�
 
 ---
 
-✅ **Code đã sẵn sàng, chỉ cần refresh trình duyệt!**
+✅ **Code đã sẵn sàng, chỉ cần refresh trình duyệt là được!**
