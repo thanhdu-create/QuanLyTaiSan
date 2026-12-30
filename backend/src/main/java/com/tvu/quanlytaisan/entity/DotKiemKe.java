@@ -39,3 +39,4 @@ public class DotKiemKe extends BaseEntity {
     @Column(name = "trangthai", nullable = false)
     private TrangThaiDotKiemKe trangthai = TrangThaiDotKiemKe.DANGMO;
 }
+
