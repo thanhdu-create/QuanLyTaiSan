@@ -102,3 +102,4 @@ export const VAI_TRO_LABEL = {
   ADMIN: 'Quản trị viên',
   USER: 'Người dùng',
 }
+
