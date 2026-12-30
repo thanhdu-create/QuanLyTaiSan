@@ -54,3 +54,4 @@ public interface LuanChuyenRepository extends JpaRepository<LuanChuyen, Long> {
     List<LuanChuyen> findLienQuan(@Param("nguoidungId") Long nguoidungId,
                                   @Param("donviId") Integer donviId);
 }
+
