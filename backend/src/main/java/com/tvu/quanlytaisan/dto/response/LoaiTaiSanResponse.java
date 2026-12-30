@@ -18,3 +18,4 @@ public class LoaiTaiSanResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
+
