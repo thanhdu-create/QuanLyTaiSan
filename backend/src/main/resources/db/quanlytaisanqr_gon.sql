@@ -190,7 +190,7 @@ INSERT INTO vitri (mavitri, tenvitri, donvi_id) VALUES
     ('VT007', 'Khu vực A', 5),
     ('VT008', 'Khu vực B', 5);
 
--- Dữ liệu mẫu cho Loại tài sản
+-- Dữ liệu mẫu cho Loại tài sản QR
 INSERT INTO loaitaisan (tenloai) VALUES
     ('Máy tính'),
     ('Bàn ghế'),
