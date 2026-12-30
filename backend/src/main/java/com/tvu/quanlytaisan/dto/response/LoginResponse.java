@@ -24,3 +24,4 @@ public class LoginResponse {
     private VaiTro vaitro;
     private List<String> quyenhan;
 }
+
