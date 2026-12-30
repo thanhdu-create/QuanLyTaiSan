@@ -70,3 +70,4 @@ public class TaiSan extends BaseEntity {
     
     // Removed ngaytao field - using created_at from BaseEntity instead
 }
+
