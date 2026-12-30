@@ -12,3 +12,4 @@ public interface LoaiTaiSanRepository extends JpaRepository<LoaiTaiSan, Integer>
     boolean existsByTenloaiAndLoaitaisanIdNot(String tenloai, Integer loaitaisanId);
     Optional<LoaiTaiSan> findByTenloai(String tenloai);
 }
+
