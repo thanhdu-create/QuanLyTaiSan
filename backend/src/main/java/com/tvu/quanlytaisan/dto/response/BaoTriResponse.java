@@ -39,3 +39,4 @@ public class BaoTriResponse {
     private String ketqua;
     private LocalDate ngaybaotritieptheo;
 }
+
