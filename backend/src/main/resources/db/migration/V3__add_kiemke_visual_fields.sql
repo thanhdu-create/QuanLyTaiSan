@@ -27,3 +27,4 @@ CREATE INDEX idx_chitietkiemke_dotkiemke_loaiphatthien ON chitietkiemke(dotkiemk
 -- 4. Comment cho các bảng
 COMMENT ON COLUMN taisan.loaisohuu IS 'DONVI: Tài sản của đơn vị, bắt buộc kiểm kê | CANHAN: Tài sản cá nhân, không bắt buộc kiểm kê';
 COMMENT ON COLUMN chitietkiemke.loaiphatthien IS 'DUNGVITRI: Đúng vị trí đăng ký | LACPHONG: Lạc từ phòng khác | KHONGTHEODOTKIEMKE: Không thuộc phạm vi kiểm kê';
+
