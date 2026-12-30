@@ -1,23 +1,34 @@
 # Hệ thống Quản lý Tài sản bằng mã QR
 
-[![Deploy frontend](https://github.com/trannhutthien/quanlytaisan/actions/workflows/deploy.yml/badge.svg)](https://github.com/trannhutthien/quanlytaisan/actions/workflows/deploy.yml)
+[![Deploy frontend](https://github.com/thanhdu-create/QuanLyTaiSan/actions/workflows/deploy-thanhdu.yml/badge.svg)](https://github.com/thanhdu-create/QuanLyTaiSan/actions/workflows/deploy-thanhdu.yml)
 
 Hệ thống quản lý tài sản toàn diện sử dụng mã QR để tra cứu, kiểm kê, bảo trì và luân chuyển tài sản. Hệ thống hỗ trợ quét QR bằng camera điện thoại, theo dõi lịch sử tài sản, quản lý bảo trì định kỳ và kiểm kê tài sản.
+
+## 👨‍💻 Thông tin sinh viên
+
+- **Họ và tên:** Nguyễn Thành Dự
+- **MSSV:** 110123078
+- **Trường:** Đại học Trà Vinh (TVU)
+- **Hình thức:** Đồ án chuyên ngành cá nhân
+- **GitHub:** https://github.com/thanhdu-create
+
+**Ghi nhận nguồn mã:** Repository có lịch sử đóng góp từ tài khoản `trannhutthien`. Xem lịch sử commit để biết các đóng góp tương ứng.
 
 ## 🌐 Chạy trực tuyến
 
 | Thành phần | Địa chỉ |
 |------------|---------|
-| **Frontend** | https://trannhutthien.github.io/quanlytaisan/ |
+| **Frontend** | https://thanhdu-create.github.io/QuanLyTaiSan/ |
 | **Backend API** | https://quanlytaisan-6hhw.onrender.com/api |
 | **Health check** | https://quanlytaisan-6hhw.onrender.com/api/health |
-| **Mã nguồn** | https://github.com/trannhutthien/quanlytaisan |
+| **Mã nguồn** | https://github.com/thanhdu-create/QuanLyTaiSan |
 | **Cơ sở dữ liệu** | TiDB Cloud Serverless (MySQL 8, region Singapore) |
 
 > ⏱️ Backend chạy trên gói **Free của Render** nên tự ngủ sau 15 phút không có truy cập. Lần mở đầu tiên có thể chậm khoảng 1 phút để khởi động lại.
 
 ## 📋 Mục lục
 
+- [Thông tin sinh viên](#-thông-tin-sinh-viên)
 - [Yêu cầu hệ thống](#-yêu-cầu-hệ-thống)
 - [Thư viện và công nghệ](#-thư-viện-và-công-nghệ)
 - [Cài đặt và chạy local](#-cài-đặt-và-chạy-local)
@@ -78,9 +89,9 @@ Hệ thống quản lý tài sản toàn diện sử dụng mã QR để tra c�
 
 | Thành phần | Dịch vụ / công nghệ |
 |------------|---------------------|
-| Mã nguồn | GitHub – `trannhutthien/quanlytaisan` |
-| Hosting frontend | **GitHub Pages** tại `/quanlytaisan/` |
-| CI/CD frontend | **GitHub Actions** (`.github/workflows/deploy.yml`), build với biến `VITE_API_URL` |
+| Mã nguồn | GitHub – `thanhdu-create/QuanLyTaiSan` |
+| Hosting frontend | **GitHub Pages** tại `/QuanLyTaiSan/` |
+| CI/CD frontend | **GitHub Actions** (`.github/workflows/deploy-thanhdu.yml`), build với biến `VITE_API_URL` |
 | Hosting backend | **Render** – Web Service dạng Docker, gói Free, region Singapore |
 | Cơ sở dữ liệu | **TiDB Cloud Serverless** (tương thích MySQL 8, cổng 4000, SSL) |
 | Cấu hình | Biến môi trường trên Render, không hardcode bí mật trong code |
@@ -106,8 +117,8 @@ Hệ thống quản lý tài sản toàn diện sử dụng mã QR để tra c�
 ### Bước 1: Clone repository
 
 ```bash
-git clone https://github.com/trannhutthien/quanlytaisan.git
-cd quanlytaisan
+git clone https://github.com/thanhdu-create/QuanLyTaiSan.git
+cd QuanLyTaiSan
 ```
 
 ### Bước 2: Chuẩn bị database
@@ -126,7 +137,7 @@ CREATE DATABASE quanlytaisanqr CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 mysql -u root -p quanlytaisanqr < backend/src/main/resources/db/quanlytaisanqr_gon.sql
 ```
 
-File SQL chứa schema đầy đủ, dữ liệu danh mục mẫu và 2 tài khoản mặc định.
+File SQL chứa schema, dữ liệu danh mục mẫu và 2 tài khoản mặc định. Kiểm tra schema và mật khẩu BCrypt tương thích với phiên bản backend hiện tại trước khi chạy.
 
 > Nếu muốn dùng TiDB Cloud khi chạy local, tạo file `backend/src/main/resources/application-tidb.yml` (đã nằm trong `.gitignore`) hoặc đặt các biến `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` trong môi trường chạy.
 
@@ -173,10 +184,11 @@ Frontend chạy tại `http://localhost:5173/quanlytaisan/` (Vite base path `/qu
 ## 📁 Cấu trúc dự án
 
 ```
-quanlytaisan/
+QuanLyTaiSan/
 ├── .github/
 │   └── workflows/
-│       └── deploy.yml                 # CI/CD đưa frontend lên GitHub Pages
+│       ├── deploy.yml
+│       └── deploy-thanhdu.yml          # CI/CD cho repo thanhdu-create
 ├── backend/                           # Spring Boot Backend
 │   ├── Dockerfile                     # Build Maven + chạy JRE 17
 │   ├── .dockerignore
@@ -366,7 +378,7 @@ npm run preview
 Camera chỉ hoạt động trên `localhost` hoặc HTTPS. Cách đơn giản nhất là dùng bản đã deploy:
 
 ```
-https://trannhutthien.github.io/quanlytaisan/
+https://thanhdu-create.github.io/QuanLyTaiSan/
 ```
 
 Nếu test local, có thể dùng ngrok:
@@ -379,6 +391,8 @@ ngrok http 5173
 
 ### Quy trình tổng quát
 
+Render chỉ tự triển khai từ repository được liên kết và khi đã bật tự động triển khai.
+
 ```
 push lên nhánh main
    ├── GitHub Actions build frontend → deploy GitHub Pages
@@ -388,16 +402,16 @@ push lên nhánh main
 ### Frontend – GitHub Pages
 
 - Repo: **Settings → Pages → Source: GitHub Actions**.
-- Workflow: `.github/workflows/deploy.yml`, chạy khi push `main` hoặc chạy tay.
+- Workflow: `.github/workflows/deploy-thanhdu.yml`, chạy khi push `main` hoặc chạy tay.
 - Biến build: **Settings → Secrets and variables → Actions → Variables**
   - `VITE_API_URL = https://<tên-dịch-vụ>.onrender.com/api`
-- `vite.config.js` dùng `base: '/quanlytaisan/'` khớp tên repo.
+- `vite.config.js` dùng `base: '/quanlytaisan/'` khi chạy local; workflow `deploy-thanhdu.yml` đổi base thành `/QuanLyTaiSan/` khi build bản online.
 - Ứng dụng dùng `HashRouter` nên refresh trang con không bị 404 trên Pages.
 - Sau khi đổi `VITE_API_URL` phải chạy lại workflow vì biến được nhúng lúc build.
 
 ### Backend – Render
 
-1. **New → Web Service**, chọn repo `trannhutthien/quanlytaisan`.
+1. **New → Web Service**, chọn repository chứa backend cần triển khai. Với dịch vụ Render hiện có, kiểm tra repository được liên kết trước khi thay đổi cấu hình.
 2. Cấu hình:
    - Language: **Docker**
    - Root Directory: `backend`
@@ -412,8 +426,8 @@ push lên nhánh main
 | `DB_USERNAME` | `<user TiDB>.root` |
 | `DB_PASSWORD` | `<mật khẩu TiDB>` |
 | `JWT_SECRET` | chuỗi ngẫu nhiên tối thiểu 32 ký tự |
-| `CORS_ALLOWED_ORIGINS` | `https://trannhutthien.github.io` |
-| `QR_BASE_URL` | `https://trannhutthien.github.io/quanlytaisan/#/assets/` |
+| `CORS_ALLOWED_ORIGINS` | `https://thanhdu-create.github.io` |
+| `QR_BASE_URL` | `https://thanhdu-create.github.io/QuanLyTaiSan/#/assets/` |
 | `DDL_AUTO` | `update` lần đầu, sau đó đổi thành `validate` |
 
 4. Kiểm tra: `https://<tên-dịch-vụ>.onrender.com/api/health` trả về `OK`.
@@ -454,9 +468,9 @@ Thư mục [`docx/`](docx) chứa:
 
 ## 📧 Liên hệ
 
-- **GitHub**: [trannhutthien/quanlytaisan](https://github.com/trannhutthien/quanlytaisan)
-- **Issues**: [github.com/trannhutthien/quanlytaisan/issues](https://github.com/trannhutthien/quanlytaisan/issues)
+- **GitHub**: [thanhdu-create/QuanLyTaiSan](https://github.com/thanhdu-create/QuanLyTaiSan)
+- **Issues**: [github.com/thanhdu-create/QuanLyTaiSan/issues](https://github.com/thanhdu-create/QuanLyTaiSan/issues)
 
 ---
 
-**Đồ án tốt nghiệp – TVU**
+**Đồ án chuyên ngành – TVU | Nguyễn Thành Dự**
