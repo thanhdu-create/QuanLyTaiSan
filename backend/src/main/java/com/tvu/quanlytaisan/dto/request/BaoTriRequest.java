@@ -33,3 +33,4 @@ public class BaoTriRequest {
     
     private LocalDate ngaybaotritieptheo;
 }
+
