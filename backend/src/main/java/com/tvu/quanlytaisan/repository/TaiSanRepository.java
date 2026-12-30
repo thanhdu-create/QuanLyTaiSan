@@ -55,3 +55,4 @@ public interface TaiSanRepository extends JpaRepository<TaiSan, Long> {
            "ORDER BY t.createdAt DESC, t.taisanId DESC")
     List<TaiSan> findByNguoisudung(@Param("nguoidungId") Long nguoidungId);
 }
+
