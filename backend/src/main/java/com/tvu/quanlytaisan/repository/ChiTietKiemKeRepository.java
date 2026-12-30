@@ -115,3 +115,4 @@ public interface ChiTietKiemKeRepository extends JpaRepository<ChiTietKiemKe, Lo
         @Param("vitriId") Integer vitriId
     );
 }
+
