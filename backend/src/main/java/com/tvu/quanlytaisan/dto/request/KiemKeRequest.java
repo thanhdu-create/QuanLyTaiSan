@@ -14,3 +14,4 @@ public class KiemKeRequest {
     private KetQuaKiemKe ketqua;
     private Integer vitrithucteId;
 }
+
