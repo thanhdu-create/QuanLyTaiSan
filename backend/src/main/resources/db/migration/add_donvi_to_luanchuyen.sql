@@ -20,3 +20,4 @@ ALTER TABLE luanchuyen
 -- nullable để Hibernate ghi NULL khi tạo mới, tự cập nhật khi sửa
 ALTER TABLE luanchuyen
     MODIFY updated_at DATETIME NULL ON UPDATE CURRENT_TIMESTAMP;
+
