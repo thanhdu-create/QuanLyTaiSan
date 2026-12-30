@@ -17,3 +17,4 @@ export const formatDateTime = (date) => {
   if (!date) return ''
   return dayjs(date).format('DD/MM/YYYY HH:mm')
 }
+
