@@ -22,3 +22,4 @@ public class UserInfoResponse {
     private Boolean hoatdong;
     private List<String> quyenhan;
 }
+
