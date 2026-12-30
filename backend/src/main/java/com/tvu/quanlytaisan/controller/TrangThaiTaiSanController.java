@@ -24,3 +24,4 @@ public class TrangThaiTaiSanController {
         return ResponseEntity.ok(ApiResponse.success(trangThais));
     }
 }
+
