@@ -17,3 +17,4 @@ const LoadingSpinner = ({ size = 'default', tip = 'Đang tải...' }) => {
 }
 
 export default LoadingSpinner
+
