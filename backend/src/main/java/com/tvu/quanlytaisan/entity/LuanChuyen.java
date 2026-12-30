@@ -58,3 +58,4 @@ public class LuanChuyen extends BaseEntity {
     @Column(name = "lydo", length = 500)
     private String lydo;
 }
+
