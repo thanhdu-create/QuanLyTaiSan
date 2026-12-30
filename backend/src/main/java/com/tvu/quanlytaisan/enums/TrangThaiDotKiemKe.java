@@ -4,3 +4,4 @@ public enum TrangThaiDotKiemKe {
     DANGMO,
     DADONG
 }
+
