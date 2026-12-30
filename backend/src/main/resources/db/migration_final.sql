@@ -1,4 +1,4 @@
--- =====================================================
+-- ======================================================
 -- MIGRATION FINAL: Thêm cột Khấu hao
 -- Database đã có sẵn: ngaymua, created_at, updated_at
 -- Chỉ cần thêm: thoigian_sudung, tile_thanhly
