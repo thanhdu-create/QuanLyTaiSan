@@ -12,7 +12,6 @@ Hệ thống quản lý tài sản toàn diện sử dụng mã QR để tra c�
 - **Hình thức:** Đồ án chuyên ngành cá nhân
 - **GitHub:** https://github.com/thanhdu-create
 
-**Ghi nhận nguồn mã:** Repository có lịch sử đóng góp từ tài khoản `trannhutthien`. Xem lịch sử commit để biết các đóng góp tương ứng.
 
 ## 🌐 Chạy trực tuyến
 
