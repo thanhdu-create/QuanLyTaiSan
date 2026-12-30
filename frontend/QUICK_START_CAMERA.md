@@ -86,4 +86,4 @@ npm install
 2. **Copy URL** từ cửa sổ NGROK
 3. **Mở trên điện thoại** → Camera hoạt động!
 
-Đơn giản vậy thôi! 🎉
+Đơn giản vậy thôi đó! 🎉
