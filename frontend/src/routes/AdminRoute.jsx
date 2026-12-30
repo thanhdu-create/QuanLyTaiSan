@@ -28,3 +28,4 @@ const AdminRoute = ({ children, permission }) => {
 }
 
 export default AdminRoute
+
