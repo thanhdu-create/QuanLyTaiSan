@@ -10,3 +10,4 @@ import java.util.List;
 public interface LichSuTrangThaiRepository extends JpaRepository<LichSuTrangThai, Long> {
     List<LichSuTrangThai> findByTaisan_TaisanIdOrderByThoigianDesc(Long taisanId);
 }
+
