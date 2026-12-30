@@ -108,3 +108,4 @@ const QRCodeModal = ({ visible, onClose, qrCode, mataisan, tentaisan }) => {
 }
 
 export default QRCodeModal
+
