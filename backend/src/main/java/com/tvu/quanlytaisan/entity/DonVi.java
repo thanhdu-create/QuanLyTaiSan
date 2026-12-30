@@ -33,3 +33,4 @@ public class DonVi extends BaseEntity {
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "donviCha"})
     private DonVi donviCha;
 }
+
