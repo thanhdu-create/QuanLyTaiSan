@@ -83,3 +83,4 @@ public class QRCodeService {
         return generateQRCodeBase64(mataisan);
     }
 }
+
