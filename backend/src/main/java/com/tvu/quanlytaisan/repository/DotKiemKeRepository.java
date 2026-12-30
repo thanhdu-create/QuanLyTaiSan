@@ -20,3 +20,4 @@ public interface DotKiemKeRepository extends JpaRepository<DotKiemKe, Long> {
     List<DotKiemKe> findDangMoTaiDonVi(@Param("trangthai") TrangThaiDotKiemKe trangthai,
                                        @Param("donviId") Integer donviId);
 }
+
