@@ -23,3 +23,4 @@ public class LoaiTaiSan extends BaseEntity {
     @Column(name = "tenloai", length = 100, nullable = false, unique = true)
     private String tenloai;
 }
+
