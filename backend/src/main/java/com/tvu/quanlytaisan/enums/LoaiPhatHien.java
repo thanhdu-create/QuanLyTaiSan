@@ -11,3 +11,4 @@ public enum LoaiPhatHien {
     LACPHONG,               // Tài sản lạc từ phòng khác trong cùng đơn vị
     KHONGTHEODOTKIEMKE      // Tài sản không thuộc đợt kiểm kê này
 }
+
