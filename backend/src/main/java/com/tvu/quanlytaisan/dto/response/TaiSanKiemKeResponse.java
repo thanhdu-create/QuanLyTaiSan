@@ -54,3 +54,4 @@ public class TaiSanKiemKeResponse {
     private Boolean lacPhong;        // true nếu loaiphatthien = LACPHONG
     private Boolean batBuocKiemKe;   // true nếu loaisohuu = DONVI
 }
+
