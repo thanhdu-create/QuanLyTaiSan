@@ -12,3 +12,4 @@ public class ViTriRequest {
     private String tenvitri;
     private Integer donviId;
 }
+
