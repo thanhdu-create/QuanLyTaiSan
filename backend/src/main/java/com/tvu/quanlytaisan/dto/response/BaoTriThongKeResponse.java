@@ -23,3 +23,4 @@ public class BaoTriThongKeResponse {
     private BigDecimal chiPhiThang;
     private BigDecimal chiPhiNam;
 }
+
