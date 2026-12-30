@@ -39,3 +39,4 @@ public class LuanChuyenRequest {
     @Size(max = 500, message = "Lý do tối đa 500 ký tự")
     private String lydo;
 }
+
