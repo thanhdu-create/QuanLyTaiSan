@@ -10,3 +10,4 @@ import java.util.Optional;
 public interface TrangThaiTaiSanRepository extends JpaRepository<TrangThaiTaiSan, Integer> {
     Optional<TrangThaiTaiSan> findByMatrangthai(String matrangthai);
 }
+
