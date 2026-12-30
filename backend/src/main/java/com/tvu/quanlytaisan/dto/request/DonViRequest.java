@@ -12,3 +12,4 @@ public class DonViRequest {
     private String tendonvi;
     private Integer donvichaId;
 }
+
