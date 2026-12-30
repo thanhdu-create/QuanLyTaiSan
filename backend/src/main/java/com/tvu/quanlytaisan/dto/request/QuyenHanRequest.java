@@ -15,3 +15,4 @@ public class QuyenHanRequest {
     @NotNull(message = "Danh sách quyền không được để trống")
     private List<String> quyenhan;
 }
+
