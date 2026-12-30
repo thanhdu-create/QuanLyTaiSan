@@ -37,3 +37,4 @@ public class QuetNhanhResponse {
     private Boolean lacPhong;
     private String canhBao;           // Thông báo cảnh báo nếu có
 }
+
