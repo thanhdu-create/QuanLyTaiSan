@@ -110,7 +110,7 @@ public class AuthService {
             throw new BadRequestException("Tên đăng nhập đã tồn tại");
         }
         
-        // Kiểm tra email đã tồn tại
+        // Kiểm tra email đã tồn tại hay chưa
         if (request.getEmail() != null && nguoiDungRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new BadRequestException("Email đã được sử dụng");
         }
