@@ -24,3 +24,4 @@ public enum VaiTro {
         return moTa;
     }
 }
+
