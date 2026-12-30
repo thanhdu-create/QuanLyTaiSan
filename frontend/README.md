@@ -2,9 +2,9 @@
 
 Giao diện ReactJS 18 + Vite + Ant Design 5 cho hệ thống quản lý tài sản bằng mã QR.
 
-- **Trang web**: https://trannhutthien.github.io/quanlytaisan/
+- **Trang web**: https://thanhdu-create.github.io/QuanLyTaiSan/
 - **API backend**: https://quanlytaisan-6hhw.onrender.com/api
-- **Repository**: https://github.com/trannhutthien/quanlytaisan
+- **Repository**: https://github.com/thanhdu-create/QuanLyTaiSan
 
 ## Công nghệ sử dụng
 
