@@ -62,3 +62,4 @@ public class TaiSanResponse {
     // QR Code (base64 string)
     private String qrCode;
 }
+
