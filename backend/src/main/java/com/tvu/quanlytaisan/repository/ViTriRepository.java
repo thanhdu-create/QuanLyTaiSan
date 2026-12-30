@@ -13,3 +13,4 @@ public interface ViTriRepository extends JpaRepository<ViTri, Integer> {
     boolean existsByMavitri(String mavitri);
     Optional<ViTri> findByMavitri(String mavitri);
 }
+
