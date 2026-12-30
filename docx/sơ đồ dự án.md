@@ -30,7 +30,7 @@ Xây dựng một hệ thống quản lý tài sản tập trung kết hợp v�
 
 * **Theo dõi vòng đời tài sản:** Quản lý chi tiết từng giai đoạn bàn giao, thu hồi, phân công người sử dụng, lịch sử sửa chữa và tình trạng bảo trì.
 
-* **Tối ưu kiểm kê:** Tiết kiệm thời gian kiểm kê định kỳ và hạn chế tối đa thất thoát tài sản.
+* **Tối ưu kiểm kê:** Tiết kiệm thời gian kiểm kê định kỳ và hạn chế tối đa thất thoát mất tài sản.
 
 ## III. CÔNG NGHỆ VÀ NGÔN NGỮ SỬ DỤNG (TECH STACK)
 
