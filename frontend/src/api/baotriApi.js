@@ -36,3 +36,4 @@ const baoTriApi = {
 }
 
 export default baoTriApi
+
