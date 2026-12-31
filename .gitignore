@@ -31,3 +31,27 @@ logs/
 *.tmp
 *.temp
 *~
+
+# Frontend - ReactJS
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Backend - Spring Boot
+backend/target/
+*.class
+
+# File cau hinh chua thong tin ca nhan
+backend/src/main/resources/application-local.yml
+backend/src/main/resources/application-tidb.yml
+backend/src/main/resources/application-prod.yml
+.env.production
+.env.development
+
+# File tam Microsoft Word va Excel
+~$*.docx
+~$*.xlsx
+
+# File backup co so du lieu
+*_backup.sql
+*_backup_*.sql
